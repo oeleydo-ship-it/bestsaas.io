@@ -47,6 +47,13 @@ return [
             'report' => false,
         ],
 
+        // The stored_files table: shared by web servers and queue workers, and kept across deployments.
+        'database' => [
+            'driver' => 'database',
+            'throw' => false,
+            'report' => true,
+        ],
+
         's3' => [
             'driver' => 's3',
             'key' => env('AWS_ACCESS_KEY_ID'),

@@ -16,17 +16,17 @@ class MediaController extends Controller
 {
     public function product(int $product, string $file): StreamedResponse|HttpResponse
     {
-        abort_unless(preg_match('/^(logo|screenshot)-[a-f0-9]{16}\.(webp|svg)$/', $file, $m) === 1, 404);
+        abort_unless(preg_match('/^(logo|screenshot|gallery)-[a-f0-9]{16}\.(webp|svg|png|jpg)$/', $file, $m) === 1, 404);
         abort_unless(Product::query()->whereKey($product)->where('status', ProductStatus::Published->value)->exists(), 404);
 
         $path = trim((string) config('submission.public_media_prefix', 'products'), '/')."/{$product}/{$file}";
         $disk = Storage::disk((string) config('screenshots.disk'));
         abort_unless($disk->exists($path), 404);
 
-        $isSvg = strtolower($m[2]) === 'svg';
+        $isSvg = $m[2] === 'svg';
 
         return $disk->response($path, null, [
-            'Content-Type' => $isSvg ? 'image/svg+xml' : 'image/webp',
+            'Content-Type' => ['svg' => 'image/svg+xml', 'png' => 'image/png', 'jpg' => 'image/jpeg', 'webp' => 'image/webp'][$m[2]],
             'Cache-Control' => 'public, max-age=86400, immutable',
             'X-Content-Type-Options' => 'nosniff',
             'Content-Security-Policy' => $isSvg ? "default-src 'none'; style-src 'unsafe-inline'; sandbox" : "default-src 'none'",

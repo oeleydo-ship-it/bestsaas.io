@@ -5,7 +5,7 @@ import { Head, useForm } from '@inertiajs/react';
 import { Rocket, ShieldCheck } from 'lucide-react';
 import { FormEvent } from 'react';
 
-export default function SetupIndex({ default_app_name = 'AI SaaS Directory' }: { default_app_name?: string }) {
+export default function SetupIndex({ default_app_name = 'BestSaaS' }: { default_app_name?: string }) {
     const form = useForm({
         site_name: default_app_name,
         name: '',
@@ -49,7 +49,7 @@ export default function SetupIndex({ default_app_name = 'AI SaaS Directory' }: {
                             id="site_name"
                             value={form.data.site_name}
                             onChange={(e) => form.setData('site_name', e.target.value)}
-                            placeholder="AI SaaS Directory"
+                            placeholder="BestSaaS"
                         />
                         {form.errors.site_name && <p className="mt-1 text-xs text-destructive">{form.errors.site_name}</p>}
                     </div>

@@ -34,13 +34,17 @@ use App\Support\Security\DnsResolver;
 use App\Support\Security\HttpTransport;
 use App\Support\Security\SafeFetcher;
 use App\Support\Security\SystemDnsResolver;
+use App\Support\Storage\DatabaseFilesystem;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
+use League\Flysystem\Filesystem;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -137,6 +141,11 @@ class AppServiceProvider extends ServiceProvider
 
         DestructiveDbGuard::apply();
         RequirePostgres::register();
+        Storage::extend('database', function ($app, array $config) {
+            $adapter = new DatabaseFilesystem(fn () => $app['db']->connection());
+
+            return new FilesystemAdapter(new Filesystem($adapter, $config), $adapter, $config);
+        });
         app(\App\Domain\Admin\Services\RuntimeConfig::class)->apply();
 
         \App\Domain\Community\Services\MergeProductVotes::register();

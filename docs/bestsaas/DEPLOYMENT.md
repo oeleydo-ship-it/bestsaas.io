@@ -16,7 +16,8 @@ explain individual services in more detail.
 ## What it runs on
 
 PHP 8.3 with `pdo_pgsql`, `redis`, `gd`, `intl` and `bcmath`; PostgreSQL 16; Redis; Node 22 for the build and for server
-rendering; S3-compatible storage; an SMTP account. Meilisearch is optional ([measurements](../SEARCH.md)).
+rendering; an SMTP account. S3-compatible storage is optional: without it, images are kept in the database (leave
+`SCREENSHOT_DISK` empty), which makes database backups larger. Meilisearch is optional ([measurements](../SEARCH.md)).
 
 ## Settings that differ from the example file
 

@@ -21,8 +21,9 @@ return [
     // Disabled automatically under APP_ENV=testing so tests stay offline & deterministic.
     'public_fallback' => filter_var(env('SCREENSHOT_PUBLIC_FALLBACK', env('APP_ENV') !== 'testing'), FILTER_VALIDATE_BOOLEAN),
 
-    // Private disk for processed images (never public-read): uses S3 when configured, otherwise private local storage.
-    'disk' => env('SCREENSHOT_DISK') ?: ((env('AWS_ACCESS_KEY_ID') && env('AWS_BUCKET')) ? 's3' : 'local'),
+    // Private disk for processed images (never public-read): uses S3 when configured, otherwise the database.
+    // Not "local": the queue worker saves these images and the web server shows them, often from separate disks.
+    'disk' => env('SCREENSHOT_DISK') ?: ((env('AWS_ACCESS_KEY_ID') && env('AWS_BUCKET')) ? 's3' : 'database'),
 
     // Shared time budget for fetching logo/favicon/og-image candidates (each fetch also capped at 10s).
     'assets_budget_seconds' => (int) env('SCREENSHOT_ASSETS_BUDGET', 20),
