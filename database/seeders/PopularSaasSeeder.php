@@ -520,6 +520,33 @@ class PopularSaasSeeder extends Seeder
         return is_file(public_path("brand-logos/{$slug}.png")) ? "/brand-logos/{$slug}.png" : null;
     }
 
+    /**
+     * Gives catalog listings without a logo their bundled icon, e.g. when icons ship after the listing was created.
+     * Skips a maker's own product that only shares the slug, and never replaces a logo.
+     */
+    public static function addMissingLogos(): int
+    {
+        $sites = [];
+        foreach (self::catalog() as $rows) {
+            foreach ($rows as $row) {
+                $sites[Str::slug($row[0])] = $row[1];
+            }
+        }
+
+        $updated = 0;
+        foreach (DB::table('products')->whereIn('slug', array_keys($sites))->whereNull('logo_path')->get(['id', 'slug', 'website_url']) as $p) {
+            $logo = self::brandLogo($p->slug);
+            if ($logo !== null && self::sameSite($p->website_url, $sites[$p->slug])) {
+                $updated += DB::table('products')->where('id', $p->id)->whereNull('logo_path')->update(['logo_path' => $logo]);
+            }
+        }
+        if ($updated > 0) {
+            \App\Domain\Catalog\Services\HomeFeed::forget();
+        }
+
+        return $updated;
+    }
+
     private static function sameSite(?string $a, string $b): bool
     {
         $host = fn (?string $u) => strtolower((string) preg_replace('/^www\./', '', (string) parse_url((string) $u, PHP_URL_HOST)));
