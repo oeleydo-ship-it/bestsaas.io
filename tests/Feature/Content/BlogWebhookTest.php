@@ -121,3 +121,46 @@ it('lets only super admins manage the connection and shows a token once', functi
     $this->put('/admin/blog/webhook', ['enabled' => false, 'always_draft' => true])->assertSessionHasNoErrors();
     expect(BlogWebhookConnection::current())->enabled->toBeFalse()->always_draft->toBeTrue();
 });
+
+describe('SoWriter', function () {
+    beforeEach(function () {
+        // Exactly what SoWriter's custom webhook sends: no excerpt, and "id" is the id we answered with last time.
+        $this->article = fn (array $changes = []) => $changes + [
+            'id' => null, 'title' => 'What a directory does', 'seo_title' => 'Directories', 'slug' => 'what-a-directory-does', 'meta_description' => 'How directories help buyers.',
+            'content_markdown' => "## One\n\nText.", 'content_html' => '<h2>One</h2><p>Text.</p>', 'target_keyword' => 'software directory', 'status' => 'draft',
+        ];
+    });
+
+    it('uses the meta description as excerpt until an editor writes one', function () {
+        $id = ($this->send)(($this->article)())->assertCreated()->json('id');
+        expect(BlogPost::query()->sole()->excerpt)->toBe('How directories help buyers.');
+        ($this->send)(($this->article)(['id' => (string) $id, 'meta_description' => 'A newer text.']))->assertOk();
+        expect(BlogPost::query()->sole()->excerpt)->toBe('A newer text.');
+        BlogPost::query()->sole()->update(['excerpt' => 'Written by hand']);
+        ($this->send)(($this->article)(['id' => (string) $id, 'meta_description' => 'Newest text.']))->assertOk();
+        expect(BlogPost::query()->sole())->excerpt->toBe('Written by hand')->meta_description->toBe('Newest text.');
+        BlogPost::query()->sole()->update(['excerpt' => null]);
+        ($this->send)(($this->article)(['id' => (string) $id]))->assertOk();
+        expect(BlogPost::query()->sole()->excerpt)->toBe('How directories help buyers.');
+    });
+
+    it('updates the article when our own id comes back, also after a new title or a deletion', function () {
+        $id = ($this->send)(($this->article)())->assertCreated()->json('id');
+        ($this->send)(($this->article)(['id' => (string) $id, 'title' => 'A new title']))->assertOk()->assertJson(['id' => $id]);
+        expect(BlogPost::query()->sole()->title)->toBe('A new title');
+
+        BlogPost::query()->sole()->delete();
+        $again = ($this->send)(($this->article)(['id' => (string) $id]))->assertCreated()->json('id');
+        ($this->send)(($this->article)(['id' => (string) $again]))->assertOk()->assertJson(['id' => $again]);
+        expect(BlogPost::query()->count())->toBe(1);
+    });
+
+    it('never takes the id of another tool for one of ours', function () {
+        $id = ($this->send)(($this->article)())->assertCreated()->json('id');
+        ($this->send)(['id' => $id, 'title' => 'Something else', 'content' => 'Other'])->assertCreated();
+        $byHand = BlogPost::query()->create(['title' => 'By hand', 'slug' => 'by-hand', 'content' => '<p>Mine</p>', 'status' => 'draft']);
+        ($this->send)(['id' => $byHand->id, 'title' => 'By hand', 'content' => 'Other'])->assertCreated();
+        ($this->send)(['id' => '99999999999999999999999', 'title' => 'Long id', 'content' => 'Other'])->assertCreated();
+        expect($byHand->fresh()->content)->toBe('<p>Mine</p>')->and(BlogPost::query()->count())->toBe(5);
+    });
+});

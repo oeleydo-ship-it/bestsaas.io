@@ -8,7 +8,7 @@ Lets a writing tool (SoWriter, Zapier, Make, your own script) send articles to t
 2. SoWriter: **Publishing → Custom webhook**. Paste the address and the bearer token, choose the project and how new articles arrive, then **Save and test**.
 3. The request appears under **Recent requests** in BestSaaS. A refused one shows the reason and the names of the fields received.
 
-SoWriter's own format is documented behind its sign-in and was not available when this was built, so the field names below are the usual ones.
+SoWriter sends `id`, `title`, `seo_title`, `slug`, `meta_description`, `content_markdown`, `content_html`, `target_keyword` and `status`. It sends no excerpt, category, tags or image. Its `id` is empty the first time and afterwards the `id` from our answer.
 
 ## Request
 
@@ -32,6 +32,8 @@ The article may sit inside `data`, `article`, `post`, `payload` or `record`. An 
 
 - Without a clear status the article is a draft. A publication date in the future schedules it (`blog:tick` publishes it).
 - The same `id` updates the article; without an id, the same slug or title does. The web address does not change on an update.
+- The `id` from our answer is also accepted, if the slug or title still matches that post.
+- Without an excerpt the meta description is used. An excerpt written in the blog admin is kept.
 - A live article is changed only by a request that may publish. Otherwise the answer is 409 and nothing changes.
 - An article deleted in BestSaaS is added again when it is sent again.
 - HTML is cleaned: scripts, forms, embeds and unsafe links are removed. Images keep pointing to the address the sender gave.

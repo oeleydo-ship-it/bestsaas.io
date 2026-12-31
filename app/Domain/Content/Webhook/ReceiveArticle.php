@@ -14,7 +14,7 @@ final class ReceiveArticle
     {
         $data = $article->attributes();
         $publication = $alwaysDraft ? ['status' => 'draft', 'published_at' => null] : $article->publication();
-        $externalId = $article->externalId();
+        $externalId = $this->knownId($article);
 
         $post = DB::transaction(function () use ($article, $data, $publication, $externalId) {
             // The same article sent twice at once must not become two posts.
@@ -37,6 +37,10 @@ final class ReceiveArticle
                 $data += $publication; // new text that nobody has approved must not go out by itself
             }
 
+            // No excerpt sent: the meta description stands in, but never replaces what an editor wrote.
+            if (! isset($data['excerpt']) && isset($data['meta_description']) && (blank($post->excerpt) || $post->excerpt === $post->meta_description)) {
+                $data['excerpt'] = $data['meta_description'];
+            }
             $post->fill($data);
             $analysis = SeoAnalyzer::analyze($post->attributesToArray());
             $post->fill(['seo_score' => $analysis['score'], 'reading_time_minutes' => $analysis['reading_time_minutes']])->save();
@@ -48,5 +52,22 @@ final class ReceiveArticle
         }
 
         return $post;
+    }
+
+    /** The id this article is stored under, also when the sender returns our own post id instead of one of its own. */
+    private function knownId(IncomingArticle $article): string
+    {
+        $externalId = $article->externalId();
+        $postId = $article->possiblePostId();
+        if ($postId === null || BlogPost::withTrashed()->where('webhook_external_id', $externalId)->exists()) {
+            return $externalId;
+        }
+        ['slug' => $slug, 'title' => $title] = $article->identity();
+        // The number alone proves nothing, so the slug or title has to match too, and only posts that came in here count.
+        $known = BlogPost::withTrashed()->whereKey($postId)->whereNotNull('webhook_external_id')
+            ->where(fn ($q) => $q->where('title', $title)->when($slug, fn ($q) => $q->orWhere('slug', $slug)->orWhere('webhook_external_id', 'sha:'.hash('sha256', $slug))))
+            ->value('webhook_external_id');
+
+        return $known ?? $externalId;
     }
 }

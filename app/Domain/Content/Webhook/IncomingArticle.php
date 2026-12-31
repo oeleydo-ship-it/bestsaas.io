@@ -80,6 +80,20 @@ final class IncomingArticle
         return 'sha:'.hash('sha256', Str::slug($this->text(['slug', 'url_slug'], 240) ?? '') ?: mb_strtolower($this->title()));
     }
 
+    /** Some tools (SoWriter) have no id of their own and send back the id we answered with. Only a hint: it may be the sender's own number. */
+    public function possiblePostId(): ?int
+    {
+        $id = $this->value(['article_id', 'external_id', 'post_id', 'id']);
+
+        return (is_int($id) || is_string($id)) && preg_match('/^[1-9]\d{0,17}$/', (string) $id) === 1 ? (int) $id : null;
+    }
+
+    /** @return array{slug: ?string, title: string} what an earlier copy of this article would still share with it */
+    public function identity(): array
+    {
+        return ['slug' => Str::slug($this->text(['slug', 'url_slug'], 240) ?? '') ?: null, 'title' => $this->title()];
+    }
+
     /**
      * What the sender said about the article; fields it left out are missing here.
      *
