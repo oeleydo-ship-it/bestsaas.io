@@ -28,6 +28,7 @@ use App\Policies\ProductPolicy;
 use App\Policies\SubmissionPolicy;
 use App\Policies\TagPolicy;
 use App\Support\DestructiveDbGuard;
+use App\Support\RequirePostgres;
 use App\Support\Security\CurlTransport;
 use App\Support\Security\DnsResolver;
 use App\Support\Security\HttpTransport;
@@ -135,6 +136,7 @@ class AppServiceProvider extends ServiceProvider
         }
 
         DestructiveDbGuard::apply();
+        RequirePostgres::register();
         app(\App\Domain\Admin\Services\RuntimeConfig::class)->apply();
 
         \App\Domain\Community\Services\MergeProductVotes::register();

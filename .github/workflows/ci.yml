@@ -13,8 +13,9 @@ jobs:
         image: postgres:16-alpine
         env:
           POSTGRES_DB: bestsaas_test
-          POSTGRES_USER: aidirectory
-          POSTGRES_PASSWORD: secret
+          POSTGRES_USER: bestsaas
+          # phpunit.xml signs in without a password; this throwaway database exists only during the run
+          POSTGRES_HOST_AUTH_METHOD: trust
         ports:
           - 5432:5432
         options: >-
@@ -36,7 +37,7 @@ jobs:
       - run: cp .env.testing.example .env.testing
       - run: php artisan key:generate --env=testing
       # phpunit.xml fixes these host names so that tests can never reach another database
-      - run: echo '127.0.0.1 postgres redis' | sudo tee -a /etc/hosts
+      - run: echo '127.0.0.1 bestsaas-db redis' | sudo tee -a /etc/hosts
       - run: php artisan test --parallel
         env:
           APP_ENV: testing
@@ -44,8 +45,7 @@ jobs:
           DB_HOST: 127.0.0.1
           DB_PORT: 5432
           DB_DATABASE: bestsaas_test
-          DB_USERNAME: aidirectory
-          DB_PASSWORD: secret
+          DB_USERNAME: bestsaas
           REDIS_HOST: 127.0.0.1
 
   frontend:

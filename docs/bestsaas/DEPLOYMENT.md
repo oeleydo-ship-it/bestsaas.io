@@ -1,12 +1,12 @@
 # Putting BestSaaS online
 
-Nothing has been deployed. This is what a first deployment needs. The inherited [deployment notes](../DEPLOYMENT.md)
+This is what a first deployment needs. The inherited [deployment notes](../DEPLOYMENT.md)
 explain individual services in more detail.
 
 ## Before anything else
 
-1. **Create a separate repository.** `origin` here still points to NewMicroSaaS, so a push from this folder would go there.
-   Follow "Independent repository" in [AUDIT.md](AUDIT.md).
+1. **Create a PostgreSQL 16 database.** MySQL, MariaDB and SQLite do not work: the tables and many queries use PostgreSQL
+   features. See [Database settings](#database-settings).
 2. **Use new secrets.** Do not copy `.env` from this folder; it was inherited. Start from `.env.example`.
 3. **Have the terms and privacy pages reviewed.** They were only edited to drop the removed sections.
 4. **Check the starting listings.** `migrate` adds 41 categories and 354 popular SaaS products. Their names, links,
@@ -30,6 +30,23 @@ rendering; S3-compatible storage; an SMTP account. Meilisearch is optional ([mea
 | `INERTIA_SSR_ENABLED` | `true`, with the renderer running (see the inherited notes) |
 | `LEGACY_SECTIONS`, `MONETIZATION_ENABLED` | Leave unset or `false` |
 | `LOAD_POPULAR_PRODUCTS` | Leave unset: on in production. `false` starts with an empty directory |
+
+## Database settings
+
+```
+DB_CONNECTION=pgsql
+DB_HOST=127.0.0.1        # or the address your host gives you
+DB_PORT=5432
+DB_DATABASE=bestsaas
+DB_USERNAME=...
+DB_PASSWORD=...
+```
+
+Remove `DB_URL` if it still points to another database. PHP needs `pdo_pgsql` (`php -m` lists it). After a change, run
+`php artisan config:clear`, because Laravel otherwise keeps using the cached settings.
+
+`migrate` stops with "BestSaaS needs PostgreSQL" when the environment uses something else. Tables from an earlier attempt
+on MySQL are not used and do not need to be moved.
 
 ## Each release
 
