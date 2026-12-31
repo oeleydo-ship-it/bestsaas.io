@@ -7,6 +7,7 @@ use App\Domain\Content\Automation\ArticleBrief;
 use App\Domain\Content\Automation\ArticleHtml;
 use App\Domain\Content\Automation\ArticleWriter;
 use App\Domain\Content\Automation\BlogSlug;
+use App\Domain\Content\Automation\ListedProducts;
 use App\Domain\Content\Enums\BlogScheduleStatus;
 use App\Domain\Content\Models\BlogAutomationSettings;
 use App\Domain\Content\Models\BlogGenerationLog;
@@ -54,6 +55,7 @@ class OptimizeBlogSEOJob extends BlogPipelineJob
         }
 
         [$content, $removed] = $html->cleanLinks($post->content, $brief->trustedLinks());
+        $content = ListedProducts::ensureLinks($content, $brief->products);
         $heading = self::shorten((string) ($seo['related_heading'] ?? ''), 80) ?: 'Related reading';
         $post->content = $html->ensureInternalLinks($content, $title.' '.$post->focus_keyword, $post->id, $heading);
         self::score($post);

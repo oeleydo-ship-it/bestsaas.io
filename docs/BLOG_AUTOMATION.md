@@ -40,6 +40,19 @@ Each finished step is stored, so a retry or a restart continues with the next st
 
 An article that fails a check is never published by itself in any mode. It goes to the review queue with the reason.
 
+### Lists of products
+
+A topic such as "Best free open source CRM", "Top 7 invoicing tools" or "list of SaaS CRMs", or the format "List of tools, with links", becomes a list article (`ListedProducts`). The AI names products; ten unless the topic has a number from 3 to 20.
+
+- A product in the directory uses the directory's website address, and the article may link its page here as well.
+- Any other product counts only if its website answers and names the product. The rest are left out, so a list can be shorter than asked for. With fewer than three, the run stops with the reason and nothing is written.
+- Every product gets its own section with a link to its website. A forgotten link is added. An article that lacks one goes to the review queue.
+- Whether a product really is free or open source is the AI's knowledge, checked once more by the AI review, not by a person. Read such a list before publishing it.
+
+### Natural language
+
+The writer is told to write like an editor talking to one reader. Three or more stock phrases (`StockPhrases`, English only) trigger the one automatic correction, then the review queue. This is about how the text reads; it does not promise any result in an "AI detector".
+
 ### Trending topics
 
 When "Write about what is trending in technology and AI" is on (the default), the automation reads the public feeds in `config/blog.php` (`trends.feeds`: TechCrunch, The Verge, Ars Technica, MIT Technology Review, WIRED, OpenAI, Google AI, Hugging Face, Hacker News) at least every 20 hours, and again before an automatic article when the last look is more than 6 hours old. The AI groups the reports of the last four days and proposes subjects. "What to follow" in the settings steers the choice; artificial intelligence comes first by default.

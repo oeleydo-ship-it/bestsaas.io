@@ -74,7 +74,7 @@ it('runs a whole day by itself: two articles written at 02:00 and published at 0
     foreach ($posts as $post) {
         expect($post->validation['passed'])->toBeTrue()->and($post->is_ai_generated)->toBeTrue()->and($post->meta_title)->not->toBeEmpty()->and($post->meta_description)->not->toBeEmpty()
             ->and($post->category)->toBe('Guides')->and($post->tags)->not->toBeEmpty()->and($post->faq_schema)->toHaveCount(2)->and(str_word_count(strip_tags($post->content)))->toBeGreaterThan(1500)
-            ->and($post->content)->toContain('<h2>')->toContain('href="/discover"');
+            ->and($post->content)->toContain('<h2>')->toContain('href="/software"');
     }
     $this->get('/blog/'.$posts[0]->slug)->assertNotFound();
 

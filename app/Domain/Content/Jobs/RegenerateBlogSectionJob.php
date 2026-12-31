@@ -8,6 +8,7 @@ use App\Domain\Content\Automation\ArticleBrief;
 use App\Domain\Content\Automation\ArticleHtml;
 use App\Domain\Content\Automation\ArticleValidator;
 use App\Domain\Content\Automation\ArticleWriter;
+use App\Domain\Content\Automation\ListedProducts;
 use App\Domain\Content\Models\BlogAutomationSettings;
 use App\Domain\Content\Models\BlogGenerationRun;
 use App\Domain\Content\Models\BlogPost;
@@ -38,6 +39,7 @@ class RegenerateBlogSectionJob extends BlogPipelineJob
         if ($sections[$index]['heading'] !== null && ! preg_match('/^\s*<h2\b/i', $new)) {
             $new = '<h2>'.e($sections[$index]['heading']).'</h2>'.$new;
         }
+        $new = ListedProducts::ensureLinks($new, $brief->products);
         $sections[$index]['html'] = $new;
 
         DB::transaction(function () use ($run, $post, $sections, $brief) {

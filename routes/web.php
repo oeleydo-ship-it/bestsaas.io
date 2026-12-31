@@ -422,6 +422,9 @@ Route::middleware(['auth', 'verified', 'role:admin,super_admin'])->prefix('admin
         Route::middleware('role:super_admin')->group(function () {
             Route::get('/settings', [Admin\BlogAutomationController::class, 'settings'])->name('settings');
             Route::put('/settings', [Admin\BlogAutomationController::class, 'updateSettings'])->name('settings.update');
+            Route::get('/webhook', [Admin\BlogWebhookController::class, 'show'])->name('webhook');
+            Route::put('/webhook', [Admin\BlogWebhookController::class, 'update'])->name('webhook.update');
+            Route::post('/webhook/token', [Admin\BlogWebhookController::class, 'token'])->name('webhook.token');
             Route::put('/automation/toggle', [Admin\BlogAutomationController::class, 'toggle'])->name('automation.toggle');
         });
         Route::get('/calendar', [Admin\BlogCalendarController::class, 'index'])->name('calendar');
@@ -535,6 +538,8 @@ Route::get('/moderation', Admin\ModerationController::class)
 
 // Stripe webhook (CSRF-exempt in bootstrap/app.php, verified by Stripe-Signature, 404 when monetization is disabled).
 Route::post('/webhooks/stripe', StripeWebhookController::class)->middleware('monetization')->name('webhooks.stripe');
+// Articles from writing tools (CSRF-exempt, verified by bearer token). GET only answers whether the token works.
+Route::match(['get', 'post'], '/webhooks/blog', App\Http\Controllers\BlogWebhookController::class)->middleware('throttle:blog-webhook')->name('webhooks.blog');
 
 Route::middleware(['guest', 'throttle:oauth'])->group(function () {
     Route::get('/auth/{provider}/redirect', [\App\Http\Controllers\Auth\OAuthController::class, 'redirect'])

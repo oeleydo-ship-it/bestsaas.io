@@ -97,6 +97,7 @@ class ArticleHtml
             return [$html, []];
         }
         $removed = $seen = [];
+        $trusted = array_map(fn ($u) => rtrim($u, '/'), $trusted);
         $external = 0;
 
         /** @var DOMElement $a */
@@ -108,7 +109,7 @@ class ArticleHtml
                 $a->setAttribute('href', $path);
                 $a->removeAttribute('target');
             } elseif (preg_match('#^https?://#i', $href)) {
-                $ok = $seen[$href] ??= ++$external <= (int) config('blog.quality.max_external_links') && (in_array($href, $trusted, true) || $this->answers($href));
+                $ok = $seen[$href] ??= in_array(rtrim($href, '/'), $trusted, true) || (++$external <= (int) config('blog.quality.max_external_links') && $this->answers($href));
                 $a->setAttribute('target', '_blank');
                 $a->setAttribute('rel', 'nofollow noopener noreferrer');
             } else {

@@ -14,7 +14,7 @@ export const modeLabels: Record<Mode, string> = {
 
 export const formatLabels: Record<string, string> = {
     guide: 'How-to or guide',
-    roundup: 'Tool roundup',
+    roundup: 'List of tools, with links',
     comparison: 'Comparison',
     spotlight: 'Product spotlight',
     trends: 'Trends',
@@ -27,6 +27,7 @@ const tabs = [
     { label: 'Topics', href: '/admin/blog/topics' },
     { label: 'History', href: '/admin/blog/runs' },
     { label: 'Categories & tags', href: '/admin/blog/taxonomy' },
+    { label: 'Webhook', href: '/admin/blog/webhook', superAdmin: true },
     { label: 'Settings', href: '/admin/blog/settings', superAdmin: true },
 ];
 

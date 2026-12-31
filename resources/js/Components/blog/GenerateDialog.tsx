@@ -58,8 +58,12 @@ export function GenerateDialog({ topicIds = [], label = 'Generate with AI', vari
                                         rows={3}
                                         value={form.data.topics}
                                         onChange={(e) => form.setData('topics', e.target.value)}
-                                        placeholder="Leave empty to use the best topics from the backlog"
+                                        placeholder="Best free open source CRM"
+                                        aria-describedby="gen-topics-hint"
                                     />
+                                    <p id="gen-topics-hint" className="mt-1 text-xs text-muted-foreground">
+                                        Leave empty to use the best topics from the backlog. A topic such as “10 best invoicing tools” becomes a list that links to each product’s website.
+                                    </p>
                                     <FieldError message={form.errors.topics} />
                                 </div>
                                 {lines === 0 && field('count', 'Number of articles', { type: 'number', min: 1, max: 20 })}

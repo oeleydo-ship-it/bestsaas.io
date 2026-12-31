@@ -66,6 +66,18 @@ class ArticleValidator
             $add('own_words', 'Own words', $copied === [], 'Sentences are too close to the report by '.implode(', ', array_column($copied, 'outlet')).'. Say it in different words.');
         }
 
+        if ($brief->products !== []) {
+            $total = count($brief->products);
+            $unlinked = ListedProducts::missing($content, $brief->products);
+            $add('products', 'Listed products', $unlinked === [], 'No section with a link to the website for: '.implode(', ', $unlinked).'.', "{$total} products, each linked to its website");
+            $promised = preg_match('/^(?:(?:the|top|best)\s+)*(\d{1,2})\s/i', $post->title.' ', $m) ? (int) $m[1] : $total;
+            $add('list_count', 'Number in the title', $promised === $total, "The title says {$promised}, the article lists {$total}.");
+        }
+        if (str_starts_with(strtolower($brief->language), 'en')) {
+            $stock = StockPhrases::in($text.' '.$faq);
+            $add('natural', 'Natural language', count($stock) < StockPhrases::LIMIT, 'Reads like stock text. Say it plainly instead of: '.implode(', ', array_slice(array_unique(array_map('mb_strtolower', $stock)), 0, 8)).'.');
+        }
+
         $leftover = preg_match('/\b(?:lorem ipsum|as an ai\b|as a language model|TODO:|TBD\b)|\[(?:insert|your|link|company|name)\b[^\]]*\]/i', $text.' '.$faq, $m) ? $m[0] : null;
         $add('leftovers', 'No placeholder text', $leftover === null, "Contains \"{$leftover}\".");
         $claims = self::unsupportedClaims($content, $faq);

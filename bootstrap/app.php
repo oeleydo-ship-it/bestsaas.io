@@ -37,7 +37,7 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
 
         // Only the single-route POST for one-click unsubscribe (RFC 8058); everything else keeps CSRF.
-        $middleware->preventRequestForgery(except: ['newsletter/unsubscribe/*', 'webhooks/stripe', 'sp/*/track']);
+        $middleware->preventRequestForgery(except: ['newsletter/unsubscribe/*', 'webhooks/stripe', 'webhooks/blog', 'sp/*/track']);
 
         $middleware->alias([
             'role' => \App\Http\Middleware\EnsureRole::class,
@@ -66,6 +66,6 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->dontFlash(['google_credentials']); // a private key: never kept in the session after a validation error
 
         $exceptions->shouldRenderJsonWhen(
-            fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
+            fn (Request $request) => $request->is('api/*', 'webhooks/blog') || $request->expectsJson(),
         );
     })->create();

@@ -7,6 +7,7 @@ use App\Domain\Content\Automation\ArticleBrief;
 use App\Domain\Content\Automation\ArticleHtml;
 use App\Domain\Content\Automation\ArticleValidator;
 use App\Domain\Content\Automation\ArticleWriter;
+use App\Domain\Content\Automation\ListedProducts;
 use App\Domain\Content\Enums\BlogScheduleStatus;
 use App\Domain\Content\Models\BlogAutomationSettings;
 use App\Domain\Content\Models\BlogGenerationLog;
@@ -19,7 +20,7 @@ class ValidateBlogContentJob extends BlogPipelineJob
     public const STAGE = 'validate';
 
     /** Problems a rewrite cannot solve. */
-    private const NOT_FIXABLE = ['duplicate', 'avoided', 'metadata'];
+    private const NOT_FIXABLE = ['duplicate', 'avoided', 'metadata', 'list_count'];
 
     protected function work(BlogGenerationRun $run): ?string
     {
@@ -76,7 +77,7 @@ class ValidateBlogContentJob extends BlogPipelineJob
             return; // it dropped half the article: keep ours, the review queue decides
         }
         $tools = app(ArticleHtml::class);
-        $post->content = $tools->ensureInternalLinks($tools->cleanLinks($html, $brief->trustedLinks())[0], $post->title, $post->id, 'Related reading');
+        $post->content = $tools->ensureInternalLinks(ListedProducts::ensureLinks($tools->cleanLinks($html, $brief->trustedLinks())[0], $brief->products), $post->title, $post->id, 'Related reading');
         OptimizeBlogSEOJob::score($post);
         $post->save();
     }

@@ -8,6 +8,7 @@ use App\Domain\Content\Automation\ArticleHtml;
 use App\Domain\Content\Automation\ArticleWriter;
 use App\Domain\Content\Automation\BlogSlug;
 use App\Domain\Content\Automation\InternalLinks;
+use App\Domain\Content\Automation\ListedProducts;
 use App\Domain\Content\Automation\TextSimilarity;
 use App\Domain\Content\Enums\BlogScheduleStatus;
 use App\Domain\Content\Models\BlogAutomationSettings;
@@ -32,6 +33,14 @@ class GenerateBlogArticleJob extends BlogPipelineJob
         $schedule = $this->schedule($run, BlogScheduleStatus::Generating);
         $brief = ArticleBrief::for(BlogAutomationSettings::current(), $schedule);
         $writer = app(ArticleWriter::class);
+
+        if ($brief->isList() && $brief->products === []) {
+            $items = app(ListedProducts::class)->collect($run, $brief);
+            // On the calendar entry, so that later steps, a retry and a rewritten section know the links are confirmed.
+            $schedule->update(['options' => ['products' => ['topic_id' => $schedule->blog_topic_id, 'items' => $items]] + ($schedule->options ?? [])]);
+            $brief = ArticleBrief::for(BlogAutomationSettings::current(), $schedule);
+            BlogGenerationLog::write('products', 'Products with a confirmed website: '.implode(', ', array_column($items, 'name')), $run);
+        }
 
         if (! isset($run->state['plan'])) {
             $run->remember(['plan' => $this->plan($run, $brief, $writer)]);
@@ -89,6 +98,12 @@ class GenerateBlogArticleJob extends BlogPipelineJob
         $plan['primary_keyword'] = trim(Str::limit(trim($brief->primaryKeyword ?: (string) $plan['primary_keyword']), 120, ''));
         $plan['secondary_keywords'] = array_values(array_filter(array_map(fn ($k) => is_string($k) ? trim($k) : '', (array) $plan['secondary_keywords'])));
         $plan['outline'] = array_values(array_filter((array) $plan['outline'], fn ($s) => is_array($s) && trim((string) ($s['heading'] ?? '')) !== ''));
+        if ($brief->products !== []) {
+            // Every product gets its own section, whatever the outline says; the last section stays the conclusion.
+            $other = array_values(array_filter($plan['outline'], fn ($s) => array_filter($brief->products, fn ($p) => ArticleBrief::occurrences($p['name'], (string) $s['heading']) > 0) === []));
+            $other = count($other) > 4 ? [...array_slice($other, 0, 3), end($other)] : $other;
+            $plan['outline'] = [...array_map(fn ($p) => ['heading' => $p['name'], 'subheadings' => [], 'points' => ['What it is and who it suits', 'What to know before choosing it', 'Link to its website: '.$p['url']]], $brief->products), ...$other];
+        }
         if (count($plan['outline']) < 3 || $plan['primary_keyword'] === '') {
             throw AiException::transient('invalid_output', 'The outline was incomplete.');
         }

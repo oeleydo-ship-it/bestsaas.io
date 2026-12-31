@@ -7,11 +7,12 @@ use App\Domain\Catalog\Models\Category;
 use App\Domain\Catalog\Models\Product;
 use App\Domain\Content\Models\BlogPost;
 use App\Domain\Content\Models\Page;
+use App\Support\LegacySections;
 
 /** Real pages of this site an article may link to, and the check that a link leads to one. */
 class InternalLinks
 {
-    private const FIXED = ['/' => 'Home', '/discover' => 'Discover products', '/launches' => 'Product launches', '/blog' => 'Blog', '/alternatives' => 'Alternatives', '/compare' => 'Compare products'];
+    private const FIXED = ['/' => 'Home', '/software' => 'All software', '/categories' => 'Software categories', '/discover' => 'Discover products', '/launches' => 'Product launches', '/blog' => 'Blog', '/alternatives' => 'Alternatives', '/compare' => 'Compare products'];
 
     /** @return list<array{url: string, title: string, note: string}> best matches first */
     public function candidates(string $topic, ?int $exceptPostId = null, int $limit = 14): array
@@ -34,7 +35,7 @@ class InternalLinks
         usort($scored, fn ($a, $b) => $b['score'] <=> $a['score']);
 
         $out = array_map(fn ($c) => ['url' => $c['url'], 'title' => $c['title'], 'note' => $c['note']], array_slice($scored, 0, $limit));
-        foreach (['/discover', '/launches'] as $url) {
+        foreach (['/software', '/categories'] as $url) {
             $out[] = ['url' => $url, 'title' => self::FIXED[$url], 'note' => 'Site section'];
         }
 
@@ -61,16 +62,19 @@ class InternalLinks
     public function exists(string $path): bool
     {
         $path = '/'.trim((string) parse_url($path, PHP_URL_PATH), '/');
+        if (LegacySections::hides($path)) {
+            return false; // a section that is switched off
+        }
         if (isset(self::FIXED[$path])) {
             return true;
         }
-        if (! preg_match('#^/(blog|products|categories|p)/([a-z0-9][a-z0-9-]*)$#', $path, $m)) {
+        if (! preg_match('#^/(blog|software|products|categories|p)/([a-z0-9][a-z0-9-]*)$#', $path, $m)) {
             return false;
         }
 
         return match ($m[1]) {
             'blog' => BlogPost::query()->published()->where('slug', $m[2])->exists(),
-            'products' => Product::query()->where('status', ProductStatus::Published->value)->where('slug', $m[2])->exists(),
+            'software', 'products' => Product::query()->where('status', ProductStatus::Published->value)->where('slug', $m[2])->exists(),
             'categories' => Category::query()->where('slug', $m[2])->exists(),
             'p' => Page::query()->where('status', 'published')->where('slug', $m[2])->exists(),
         };
