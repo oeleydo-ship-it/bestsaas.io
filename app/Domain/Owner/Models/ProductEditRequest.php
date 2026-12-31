@@ -8,13 +8,14 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['product_id', 'user_id', 'status', 'proposed_changes', 'reviewed_by', 'reviewed_at', 'review_notes'])]
+#[Fillable(['product_id', 'user_id', 'status', 'proposed_changes', 'before', 'reason', 'reviewed_by', 'reviewed_at', 'review_notes'])]
 class ProductEditRequest extends Model
 {
     protected function casts(): array
     {
         return [
             'proposed_changes' => 'array',
+            'before' => 'array',
             'reviewed_at' => 'immutable_datetime',
         ];
     }
@@ -27,5 +28,10 @@ class ProductEditRequest extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function reviewer(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'reviewed_by');
     }
 }

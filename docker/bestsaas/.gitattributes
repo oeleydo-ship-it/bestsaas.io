@@ -1,0 +1,2 @@
+# Mounted into Linux containers: must keep LF endings on Windows.
+* text eol=lf

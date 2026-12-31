@@ -19,7 +19,7 @@ class ReviewReceived extends DirectoryNotification
         return (new MailMessage)
             ->subject('New review on '.self::plain($this->productName))
             ->line('Your product "'.self::plain($this->productName).'" received a new '.$this->rating.'-star review.')
-            ->action('Read and respond', url('/products/'.$this->slug.'#reviews'));
+            ->action('Read and respond', url('/software/'.$this->slug.'#reviews'));
     }
 
     /** @return array<string, mixed> */
@@ -30,7 +30,7 @@ class ReviewReceived extends DirectoryNotification
             'message' => 'New '.$this->rating.'-star review on "'.self::plain($this->productName).'".',
             'product_id' => $this->productId,
             'review_id' => $this->reviewId,
-            'url' => '/products/'.$this->slug.'#reviews',
+            'url' => '/software/'.$this->slug.'#reviews',
         ];
     }
 }

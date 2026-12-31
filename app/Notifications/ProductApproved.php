@@ -26,7 +26,7 @@ class ProductApproved extends DirectoryNotification
             ->subject('Your listing is live')
             ->greeting('Good news!')
             ->line('Your product "'.self::plain($this->productName).'" was approved and is now listed in the directory.')
-            ->action('View your listing', url('/products/'.$this->slug));
+            ->action('View your listing', url('/software/'.$this->slug));
     }
 
     /** @return array<string, mixed> */
@@ -36,7 +36,7 @@ class ProductApproved extends DirectoryNotification
             'kind' => 'product_approved',
             'message' => 'Your product "'.self::plain($this->productName).'" was approved and is now listed.',
             'product_id' => $this->productId,
-            'url' => '/products/'.$this->slug,
+            'url' => '/software/'.$this->slug,
         ];
     }
 }

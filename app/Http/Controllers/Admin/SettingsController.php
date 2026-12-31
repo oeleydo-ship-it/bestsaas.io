@@ -47,9 +47,9 @@ class SettingsController extends Controller
         return Inertia::render('Admin/Settings', [
             'settings_rows' => $rows,
             'general' => [
-                'app_name' => (string) $settings->get('app_name', config('app.name', 'AI SaaS Directory')),
-                'app_tagline' => (string) $settings->get('app_tagline', 'The curated directory of AI and SaaS products, reviewed by people who use them.'),
-                'app_description' => (string) $settings->get('app_description', 'Discover, compare, and launch AI & SaaS tools.'),
+                'app_name' => (string) $settings->get('app_name', config('app.name', 'BestSaaS')),
+                'app_tagline' => (string) $settings->get('app_tagline', 'Discover Better Software.'),
+                'app_description' => (string) $settings->get('app_description', 'Discover, compare, and explore SaaS tools that help you work smarter and grow faster.'),
                 'app_logo_url' => $settings->get('app_logo_url'),
                 'app_logo_height' => (int) $settings->get('app_logo_height', 40),
             ],
@@ -70,15 +70,6 @@ class SettingsController extends Controller
                 'stripe_secret_set' => $hasSecret('stripe_secret'),
                 'stripe_webhook_secret_set' => $hasSecret('stripe_webhook_secret'),
                 'monetization_currency' => (string) $settings->get('monetization_currency', config('monetization.currency', 'usd')),
-                'hero_sponsor_enabled' => (bool) $settings->get('hero_sponsor_enabled', false),
-                'hero_sponsor_product_id' => $settings->get('hero_sponsor_product_id') ? (int) $settings->get('hero_sponsor_product_id') : '',
-                'hero_sponsor_name' => (string) $settings->get('hero_sponsor_name', ''),
-                'hero_sponsor_tagline' => (string) $settings->get('hero_sponsor_tagline', ''),
-                'hero_sponsor_url' => (string) $settings->get('hero_sponsor_url', ''),
-                'hero_sponsor_logo_url' => (string) $settings->get('hero_sponsor_logo_url', ''),
-                'hero_sponsor_cta_label' => (string) $settings->get('hero_sponsor_cta_label', 'Visit site'),
-                'hero_sponsor_badge' => (string) $settings->get('hero_sponsor_badge', 'Sponsored'),
-                'hero_sponsor_dofollow' => (bool) $settings->get('hero_sponsor_dofollow', false),
             ],
             'published_products' => \App\Domain\Catalog\Models\Product::query()
                 ->where('status', \App\Domain\Catalog\Enums\ProductStatus::Published->value)
@@ -113,11 +104,11 @@ class SettingsController extends Controller
             'seo' => [
                 'seo_home_title' => (string) $settings->get(
                     'seo_home_title',
-                    (string) $settings->get('app_name', config('app.name', 'NewMicroSaaS')).' — Discover the Best Micro-SaaS & AI Tools'
+                    (string) $settings->get('app_name', config('app.name', 'BestSaaS')).' — Discover Better Software'
                 ),
                 'seo_home_description' => (string) $settings->get(
                     'seo_home_description',
-                    (string) $settings->get('app_description', 'Discover, compare, and launch curated micro-SaaS and AI software products with honest community reviews, deals, and daily launches.')
+                    (string) $settings->get('app_description', 'Discover, compare, and explore SaaS tools that help you work smarter and grow faster.')
                 ),
                 'seo_default_og_image' => (string) $settings->get('seo_default_og_image', ''),
                 'seo_google_site_verification' => (string) $settings->get('seo_google_site_verification', ''),
@@ -134,7 +125,7 @@ class SettingsController extends Controller
             'flags' => [
                 'maintenance_mode' => (bool) $settings->get('maintenance_mode', false),
                 'monetization_enabled' => (bool) $settings->get('monetization_enabled', config('monetization.enabled', false)),
-                'ai_search_enabled' => (bool) $settings->get('ai_search_enabled', config('ai.search_enabled', true)),
+                'ai_search_enabled' => (bool) $settings->get('ai_search_enabled', config('ai.search_enabled', false)),
                 'launch_timezone' => (string) $settings->get('launch_timezone', config('launch.timezone', 'America/Los_Angeles')),
                 'analytics_retention_days' => (int) $settings->get('analytics_retention_days', 90),
             ],
@@ -167,15 +158,6 @@ class SettingsController extends Controller
             'stripe_secret' => ['sometimes', 'nullable', 'string', 'max:255'],
             'stripe_webhook_secret' => ['sometimes', 'nullable', 'string', 'max:255'],
             'monetization_currency' => ['sometimes', 'string', Rule::in(['usd', 'eur', 'gbp', 'cad', 'aud'])],
-            'hero_sponsor_enabled' => ['sometimes', 'boolean'],
-            'hero_sponsor_product_id' => ['sometimes', 'nullable', 'integer', 'exists:products,id'],
-            'hero_sponsor_name' => ['sometimes', 'nullable', 'string', 'max:120'],
-            'hero_sponsor_tagline' => ['sometimes', 'nullable', 'string', 'max:200'],
-            'hero_sponsor_url' => ['sometimes', 'nullable', 'url:http,https', 'max:500'],
-            'hero_sponsor_logo_url' => ['sometimes', 'nullable', 'string', 'max:500'],
-            'hero_sponsor_cta_label' => ['sometimes', 'nullable', 'string', 'max:40'],
-            'hero_sponsor_badge' => ['sometimes', 'nullable', 'string', 'max:32'],
-            'hero_sponsor_dofollow' => ['sometimes', 'boolean'],
 
             // AI & Screenshot API Configuration (Super Admin only)
             'ai_driver' => ['sometimes', 'string', Rule::in(['openai', 'none', 'fake'])],
@@ -360,7 +342,7 @@ class SettingsController extends Controller
         $runtimeConfig->apply($settings);
 
         $recipient = $validated['to'] ?? $request->user()->email;
-        $appName = (string) config('app.name', 'AI SaaS Directory');
+        $appName = (string) config('app.name', 'BestSaaS');
 
         try {
             Mail::raw(

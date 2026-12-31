@@ -40,17 +40,17 @@ it('serves live embeddable SVG badge, dynamic OG launch card, ISO-week leaderboa
 
     // 4. Backlink verification (stranger gets 403, founder gets upgraded to dofollow)
     $this->actingAs($stranger)
-        ->post("/products/{$product->slug}/verify-backlink")
+        ->post("/software/{$product->slug}/verify-backlink")
         ->assertForbidden();
 
-    $html = '<html><body><a href="https://newmicrosaas.com/products/launchrocket">Featured on NewMicroSaaS</a></body></html>';
+    $html = '<html><body><a href="'.config('app.url').'/software/launchrocket">Featured</a></body></html>';
     app()->instance(SafeFetcher::class, new SafeFetcher(
         new FakeDnsResolver(['launchrocket.example.com' => ['93.184.216.34']]),
         new FakeTransport([['status' => 200, 'headers' => ['content-type' => 'text/html'], 'chunks' => [$html]]]),
     ));
 
     $this->actingAs($founder)
-        ->post("/products/{$product->slug}/verify-backlink")
+        ->post("/software/{$product->slug}/verify-backlink")
         ->assertRedirect();
 
     expect($product->fresh()->dofollow_enabled)->toBeTrue();
@@ -63,7 +63,7 @@ it('never requests an internal address when verifying a backlink', function (str
     $transport = new FakeTransport($script);
     app()->instance(SafeFetcher::class, new SafeFetcher(new FakeDnsResolver($dns), $transport));
 
-    $this->actingAs($founder)->post("/products/{$product->slug}/verify-backlink")->assertRedirect()->assertSessionHas('toast.variant', 'error');
+    $this->actingAs($founder)->post("/software/{$product->slug}/verify-backlink")->assertRedirect()->assertSessionHas('toast.variant', 'error');
 
     expect($transport->requests)->toHaveCount(count($script))->and($product->fresh()->dofollow_enabled)->toBeFalse();
 })->with([

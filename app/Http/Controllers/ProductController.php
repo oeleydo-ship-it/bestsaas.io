@@ -12,6 +12,7 @@ use App\Domain\Catalog\Models\Product;
 use App\Domain\Catalog\Presenters\ProductCardPresenter;
 use App\Domain\Catalog\Queries\ProductDirectoryQuery;
 use App\Domain\Catalog\Services\HomeFeed;
+use App\Domain\Catalog\Support\Needs;
 use App\Domain\Community\Models\ProductComment;
 use App\Domain\Community\Models\ProductCommentUpvote;
 use App\Domain\Community\Services\ReviewListing;
@@ -19,9 +20,13 @@ use App\Domain\Community\Services\ViewerVotes;
 use App\Domain\Identity\Services\PublicIdentity;
 use App\Domain\Launch\Enums\LaunchStatus;
 use App\Support\Seo\SeoData;
+use App\Domain\Discovery\Models\Comparison;
 use App\Domain\Discovery\Services\AlternativeTools;
+use App\Support\LegacySections;
 use App\Support\Seo\StructuredData;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -32,7 +37,10 @@ class ProductController extends Controller
         $filters = ProductDirectoryQuery::normalizeFilters($request->query());
         $sort = ProductDirectoryQuery::normalizeSort($request->query('sort'));
 
-        return Inertia::render('Products/Index', self::listingProps($request, $filters, $sort, url('/products')) + [
+        $props = self::listingProps($request, $filters, $sort, url('/software'));
+        $props['seo'] = SeoData::page($props['seo'], $props['products']);
+
+        return Inertia::render('Products/Index', $props + [
             'categories' => Category::query()->orderBy('sort_order')->orderBy('name')->get(['name', 'slug']),
             'sponsored' => SponsoredPlacementService::activeForSlot('directory', 3),
         ]);
@@ -42,13 +50,14 @@ class ProductController extends Controller
     public static function listingProps(Request $request, array $filters, string $sort, string $baseUrl): array
     {
         $products = ProductDirectoryQuery::paginate($filters, $sort)
-            ->appends($filters + ($sort !== 'recent' ? ['sort' => $sort] : []));
+            // On a category page the category is in the path; repeating it in the query would make a second address.
+            ->appends(($baseUrl === url('/software') ? $filters : Arr::except($filters, 'category')) + ($sort !== 'recent' ? ['sort' => $sort] : []));
 
         $products->through(fn (Product $p) => ProductCardPresenter::card($p));
         ViewerVotes::markPaginator($products, $request->user());
 
-        // Filtered, re-sorted or paginated-beyond-1 views are thin duplicates: noindex,follow; canonical is the base URL.
-        $noindex = $filters !== [] || $sort !== 'recent' || $products->currentPage() > 1;
+        // Filtered or re-sorted views repeat the plain list: noindex,follow; canonical is the base URL.
+        $noindex = $filters !== [] || $sort !== 'recent';
 
         return [
             'products' => $products,
@@ -57,10 +66,10 @@ class ProductController extends Controller
             'options' => [
                 'pricing' => array_column(PricingModel::cases(), 'value'),
                 'types' => array_column(ProductType::cases(), 'value'),
-                'sorts' => ProductDirectoryQuery::SORTS,
-                'badges' => \App\Domain\Catalog\Support\FounderBadges::options(),
+                'sorts' => ['recent', 'updated', 'name', 'rated'],
+                'need_groups' => Needs::groups(),
             ],
-            'seo' => SeoData::forDirectory('Browse AI and SaaS products', 'Discover and compare AI and SaaS products by category, pricing, and rating.', $baseUrl, $noindex),
+            'seo' => SeoData::forDirectory('Browse Business Software', 'Browse business software by category, price, platform and features, with sources for what we list.', $baseUrl, $noindex),
         ];
     }
 
@@ -68,7 +77,7 @@ class ProductController extends Controller
     {
         $product = HomeFeed::published()
             ->where('slug', $slug)
-            ->with(['categories:id,name,slug', 'tags:id,name,slug', 'features', 'images', 'links', 'owner.profile'])
+            ->with(['categories:id,name,slug', 'tags:id,name,slug', 'features', 'images', 'links', 'owner.profile', 'pricingRules', 'facts'])
             ->firstOrFail();
 
         $categoryIds = $product->categories->pluck('id');
@@ -88,23 +97,30 @@ class ProductController extends Controller
             HomeFeed::forget();
         }
 
-        $similar = $categoryIds->isEmpty() ? collect() : HomeFeed::trendingOrder(
-            HomeFeed::published()
+        // Editors' picks first, in their order; then published software from the same categories.
+        $picks = fn (string $column) => DB::table('product_alternatives')->select($column)
+            ->whereColumn('alternative_product_id', 'products.id')->where('product_id', $product->id)->limit(1);
+        $similar = HomeFeed::trendingOrder(
+            HomeFeed::published()->select('products.*')
+                ->selectSub($picks('position'), 'pick_position')->selectSub($picks('reason'), 'pick_reason')->selectSub($picks('curated_by'), 'picked_by')
                 ->whereKeyNot($product->id)
-                ->whereHas('categories', fn ($q) => $q->whereIn('categories.id', $categoryIds))
-                ->with('categories:id,name,slug'),
+                ->where(fn ($q) => $q->whereExists($picks('id'))->orWhereHas('categories', fn ($c) => $c->whereIn('categories.id', $categoryIds)))
+                ->with('categories:id,name,slug')
+                ->orderByRaw('pick_position asc nulls last'),
         )->limit(6)->get();
 
         $username = $product->owner?->profile?->username;
         $viewer = $request->user();
         $isMod = (bool) $viewer?->hasAnyRole(['moderator', 'admin', 'super_admin']);
 
+        // Rank, comments, changelog, forum thread and uptime belong to the inherited sections (config/legacy.php).
+        $legacy = LegacySections::enabled();
         $myScore = ((int) $product->votes_count * 10) + ((int) ($product->outbound_clicks_count ?? 0) * 3) + (int) ($product->views_count ?? 0);
-        $rank = HomeFeed::published()
+        $rank = ! $legacy ? null : HomeFeed::published()
             ->whereRaw('(votes_count * 10 + outbound_clicks_count * 3 + views_count) > ?', [$myScore])
             ->count() + 1;
 
-        $allComments = ProductComment::query()
+        $allComments = ! $legacy ? collect() : ProductComment::query()
             ->where('product_id', $product->id)
             ->whereNull('hidden_at')
             ->with('author.profile:id,user_id,username,display_name')
@@ -154,7 +170,7 @@ class ProductController extends Controller
             || $product->submitted_by === $viewer->id
         );
 
-        $changelogs = $product->changelogs()
+        $changelogs = ! $legacy ? [] : $product->changelogs()
             ->with('author:id,name')
             ->limit(30)
             ->get()
@@ -171,7 +187,7 @@ class ProductController extends Controller
             ->all();
 
         $linkedThread = null;
-        if ($product->forum_thread_id !== null) {
+        if ($legacy && $product->forum_thread_id !== null) {
             $thread = \App\Domain\Forum\Models\ForumPost::query()
                 ->whereKey($product->forum_thread_id)
                 ->whereNull('hidden_at')
@@ -243,10 +259,13 @@ class ProductController extends Controller
                 'alternatives_to' => array_values(array_filter((array) ($product->alternatives_to ?? []))),
                 'alternative_links' => AlternativeTools::links((array) ($product->alternatives_to ?? [])),
                 // This product's own "Best X Alternatives" page, once other products name it.
-                'tool_page' => AlternativeTools::all()[$product->slug]['slug'] ?? null,
+                'tool_page' => AlternativeTools::all()[$product->slug]['slug'] ?? ($similar->contains(fn (Product $p) => $p->pick_position !== null) ? $product->slug : null),
                 'is_unique' => (bool) $product->is_unique,
-                'uptime' => self::publicUptime($product),
+                'uptime' => $legacy ? self::publicUptime($product) : null,
                 'starting_price' => $product->starting_price,
+                'pricing_rules' => $product->pricingRules->map->toEstimatorRule()->values()->all(),
+                'facts' => (object) $product->facts->keyBy('key')->map->present()->all(),
+                'editorial' => $product->editorial,
                 'affiliate_commission' => $product->affiliate_commission,
                 'last_verified_at' => $product->last_verified_at?->toIso8601String(),
                 'backlink_verified_at' => $product->backlink_verified_at?->toIso8601String(),
@@ -280,15 +299,21 @@ class ProductController extends Controller
                 : null,
             'linked_forum_thread' => $linkedThread,
             'comments' => $buildComments(0),
-            'similar' => ViewerVotes::mark($similar->map(fn (Product $p) => ProductCardPresenter::card($p))->values()->all(), $request->user()),
-            'seo' => SeoData::forProduct($product, url('/products/'.$product->slug)) + [
+            'need_groups' => Needs::groups(),
+            'similar' => ViewerVotes::mark($similar->map(fn (Product $p) => ProductCardPresenter::card($p) + [
+                // Grouped by the starting catalogue is not an editor's pick.
+                'is_curated' => $p->picked_by !== null || $p->pick_reason !== null,
+                'reason' => $p->pick_reason,
+                'compare_url' => Comparison::pathFor($product->slug, $p->slug),
+            ])->values()->all(), $request->user()),
+            'seo' => SeoData::forProduct($product, url('/software/'.$product->slug)) + [
                 'breadcrumbs' => array_values(array_filter([
                     ['name' => 'Home', 'url' => '/'],
-                    ($cat = $product->categories->first()) ? ['name' => $cat->name, 'url' => '/categories/'.$cat->slug] : ['name' => 'Products', 'url' => '/products'],
-                    ['name' => $product->name, 'url' => '/products/'.$product->slug],
+                    ($cat = $product->categories->first()) ? ['name' => $cat->name, 'url' => '/categories/'.$cat->slug] : ['name' => 'Software', 'url' => '/software'],
+                    ['name' => $product->name, 'url' => '/software/'.$product->slug],
                 ])),
             ],
-            'structured_data' => StructuredData::product($product, url('/products/'.$product->slug)),
+            'structured_data' => StructuredData::product($product, url('/software/'.$product->slug)),
         ] + ReviewListing::props($product, $request->user()));
     }
 

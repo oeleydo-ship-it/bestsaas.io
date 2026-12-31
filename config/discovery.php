@@ -11,6 +11,11 @@ return [
         'max' => 4,
     ],
 
+    'finder' => [
+        // Two-decimal currencies only (SoftwareFinder). The first is the default.
+        'currencies' => ['USD', 'EUR', 'GBP'],
+    ],
+
     'collections' => [
         'per_page' => 18,
         'max_products' => 100,

@@ -71,7 +71,7 @@ it('pins admin-curated alternatives first ahead of automatic matches and exclude
     $found = app(AlternativesFinder::class)->for($target);
     expect($found->pluck('id')->all())->toBe([$curated->id, $autoHigh->id]);
 
-    $this->get("/products/{$target->slug}/alternatives")
+    $this->get("/alternatives/{$target->slug}")
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->component('Products/Alternatives')

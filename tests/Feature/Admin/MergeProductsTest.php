@@ -69,8 +69,8 @@ it('moves children, unions tags/categories, fills only empty fields, redirects, 
     expect($trashed->trashed())->toBeTrue()->and($trashed->slug)->toBe('drop-me')
         ->and(SpyEngine::$indexed)->not->toHaveKey($drop->id)->and(SpyEngine::$indexed)->toHaveKey($keep->id);
 
-    $r = Redirect::where('from_path', '/products/drop-me')->sole();
-    expect($r->to_path)->toBe('/products/keep-me')->and($r->status_code)->toBe(301);
+    $r = Redirect::where('from_path', '/software/drop-me')->sole();
+    expect($r->to_path)->toBe('/software/keep-me')->and($r->status_code)->toBe(301);
 
     $log = AuditLog::where('action', 'product.merged')->sole();
     expect($log->subject_id)->toBe($keep->id)->and($log->actor_id)->toBe($admin->id)
@@ -134,11 +134,11 @@ it('merges over HTTP by keep_slug; admin only; validates', function () {
 it('flushes the home feed and the redirect cache on merge', function () {
     [$keep, $drop] = mergePair();
     HomeFeed::build();
-    Cache::put(Redirect::cacheKey('/products/drop-me'), 'miss', 300);
+    Cache::put(Redirect::cacheKey('/software/drop-me'), 'miss', 300);
 
     app(MergeProducts::class)->handle(roleUser('admin'), $keep, $drop);
 
-    expect(Cache::has(HomeFeed::KEY))->toBeFalse()->and(Cache::has(Redirect::cacheKey('/products/drop-me')))->toBeFalse();
+    expect(Cache::has(HomeFeed::KEY))->toBeFalse()->and(Cache::has(Redirect::cacheKey('/software/drop-me')))->toBeFalse();
 });
 
 it('keeps the drop slug reserved so it cannot be reused', function () {
@@ -177,24 +177,24 @@ it('allows a non-published drop into any non-trashed keep, and published into pu
 
 it('flattens existing redirects when merging (A -> drop becomes A -> keep) and reuses an existing from row', function () {
     [$keep, $drop] = mergePair();
-    Redirect::record('/products/a', '/products/drop-me');
-    Redirect::record('/products/drop-me', '/products/somewhere'); // pre-existing row for the drop path
+    Redirect::record('/software/a', '/software/drop-me');
+    Redirect::record('/software/drop-me', '/software/somewhere'); // pre-existing row for the drop path
 
     app(MergeProducts::class)->handle(roleUser('admin'), $keep, $drop);
 
-    expect(Redirect::where('from_path', '/products/a')->value('to_path'))->toBe('/products/keep-me')
-        ->and(Redirect::where('from_path', '/products/drop-me')->value('to_path'))->toBe('/products/keep-me')
-        ->and(Redirect::resolve('/products/a')['to'])->toBe('/products/keep-me');
+    expect(Redirect::where('from_path', '/software/a')->value('to_path'))->toBe('/software/keep-me')
+        ->and(Redirect::where('from_path', '/software/drop-me')->value('to_path'))->toBe('/software/keep-me')
+        ->and(Redirect::resolve('/software/a')['to'])->toBe('/software/keep-me');
 });
 
 it('never creates a self-loop when the keep product previously redirected to the drop', function () {
     [$keep, $drop] = mergePair();
-    Redirect::record('/products/keep-me', '/products/drop-me');
+    Redirect::record('/software/keep-me', '/software/drop-me');
 
     app(MergeProducts::class)->handle(roleUser('admin'), $keep, $drop);
 
-    expect(Redirect::where('from_path', '/products/keep-me')->exists())->toBeFalse()
-        ->and(Redirect::where('from_path', '/products/drop-me')->value('to_path'))->toBe('/products/keep-me');
+    expect(Redirect::where('from_path', '/software/keep-me')->exists())->toBeFalse()
+        ->and(Redirect::where('from_path', '/software/drop-me')->value('to_path'))->toBe('/software/keep-me');
 });
 
 it('flattens redirects on a slug rename', function () {
@@ -204,13 +204,13 @@ it('flattens redirects on a slug rename', function () {
 
     app(UpdateProduct::class)->handle($admin, $p, $payload('v2'));
     app(UpdateProduct::class)->handle($admin, $p, $payload('v3'));
-    expect(Redirect::where('from_path', '/products/v1')->value('to_path'))->toBe('/products/v3')
-        ->and(Redirect::where('from_path', '/products/v2')->value('to_path'))->toBe('/products/v3');
+    expect(Redirect::where('from_path', '/software/v1')->value('to_path'))->toBe('/software/v3')
+        ->and(Redirect::where('from_path', '/software/v2')->value('to_path'))->toBe('/software/v3');
 
     app(UpdateProduct::class)->handle($admin, $p, $payload('v1')); // back to the original slug
-    expect(Redirect::where('from_path', '/products/v1')->exists())->toBeFalse()
-        ->and(Redirect::where('from_path', '/products/v3')->value('to_path'))->toBe('/products/v1')
-        ->and(Redirect::where('from_path', '/products/v2')->value('to_path'))->toBe('/products/v1');
+    expect(Redirect::where('from_path', '/software/v1')->exists())->toBeFalse()
+        ->and(Redirect::where('from_path', '/software/v3')->value('to_path'))->toBe('/software/v1')
+        ->and(Redirect::where('from_path', '/software/v2')->value('to_path'))->toBe('/software/v1');
 });
 
 it('previews the keep product for the merge dialog (admin only)', function () {

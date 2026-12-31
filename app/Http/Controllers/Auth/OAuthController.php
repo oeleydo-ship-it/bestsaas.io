@@ -235,7 +235,7 @@ class OAuthController extends Controller
         }
 
         $userRes = Http::withToken($accessToken)
-            ->withHeaders(['User-Agent' => config('app.name', 'AI SaaS Directory')])
+            ->withHeaders(['User-Agent' => config('app.name', 'BestSaaS')])
             ->acceptJson()
             ->timeout(15)
             ->get('https://api.github.com/user');
@@ -248,7 +248,7 @@ class OAuthController extends Controller
         // primary first.
         $email = '';
         $emailsRes = Http::withToken($accessToken)
-            ->withHeaders(['User-Agent' => config('app.name', 'AI SaaS Directory')])
+            ->withHeaders(['User-Agent' => config('app.name', 'BestSaaS')])
             ->acceptJson()
             ->timeout(15)
             ->get('https://api.github.com/user/emails');

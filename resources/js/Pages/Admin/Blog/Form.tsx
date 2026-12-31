@@ -110,7 +110,7 @@ export default function Form({ post, categories }: Props) {
             { label: 'Keyword in intro / excerpt', pass: kw.length > 0 && `${form.data.excerpt} ${plainBody.slice(0, 500)}`.toLowerCase().includes(kw) },
             { label: `Word count (${words} words; 500+ ideal)`, pass: words >= 500 },
             { label: 'H2/H3 headings', pass: /^#{2,3}\s+.+/m.test(form.data.content) || /<h[23]\b/i.test(form.data.content) },
-            { label: 'Internal links (/products/ or /categories/)', pass: /\/(products|categories|launches|blog)/i.test(form.data.content) },
+            { label: 'Internal links (/software/ or /categories/)', pass: /\/(products|categories|launches|blog)/i.test(form.data.content) },
             { label: 'Cover/OG image or 2+ FAQ items', pass: !!(form.data.cover_image_url || form.data.og_image_url || form.data.faq_schema.length >= 2) },
         ];
         const passed = checks.filter((c) => c.pass).length;

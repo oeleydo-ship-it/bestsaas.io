@@ -50,15 +50,6 @@ interface Props {
         stripe_secret_set: boolean;
         stripe_webhook_secret_set: boolean;
         monetization_currency: string;
-        hero_sponsor_enabled?: boolean;
-        hero_sponsor_product_id?: number | '';
-        hero_sponsor_name?: string;
-        hero_sponsor_tagline?: string;
-        hero_sponsor_url?: string;
-        hero_sponsor_logo_url?: string;
-        hero_sponsor_cta_label?: string;
-        hero_sponsor_badge?: string;
-        hero_sponsor_dofollow?: boolean;
     };
     published_products?: { id: number; name: string; slug: string }[];
     ai?: {
@@ -122,7 +113,7 @@ export default function Settings({ settings_rows = [], general, mail, payment, p
 
     // General form
     const generalForm = useForm({
-        app_name: general?.app_name ?? 'AI SaaS Directory',
+        app_name: general?.app_name ?? 'BestSaaS',
         app_tagline: general?.app_tagline ?? '',
         app_description: general?.app_description ?? '',
         require_email_verification: mail?.require_email_verification ?? true,
@@ -188,18 +179,6 @@ export default function Settings({ settings_rows = [], general, mail, payment, p
     });
 
     // Homepage Hero Sponsored / Paid Link form
-    const heroSponsorForm = useForm({
-        hero_sponsor_enabled: payment?.hero_sponsor_enabled ?? false,
-        hero_sponsor_product_id: payment?.hero_sponsor_product_id ?? '',
-        hero_sponsor_name: payment?.hero_sponsor_name ?? '',
-        hero_sponsor_tagline: payment?.hero_sponsor_tagline ?? '',
-        hero_sponsor_url: payment?.hero_sponsor_url ?? '',
-        hero_sponsor_logo_url: payment?.hero_sponsor_logo_url ?? '',
-        hero_sponsor_cta_label: payment?.hero_sponsor_cta_label ?? 'Visit site',
-        hero_sponsor_badge: payment?.hero_sponsor_badge ?? 'Sponsored',
-        hero_sponsor_dofollow: payment?.hero_sponsor_dofollow ?? false,
-    });
-
     // AI & Screenshot API form (Super Admin only)
     const aiForm = useForm({
         ai_driver: ai?.ai_driver ?? 'fake',
@@ -218,7 +197,7 @@ export default function Settings({ settings_rows = [], general, mail, payment, p
     // Platform flags form
     const flagsForm = useForm({
         maintenance_mode: flags?.maintenance_mode ?? false,
-        ai_search_enabled: flags?.ai_search_enabled ?? true,
+        ai_search_enabled: flags?.ai_search_enabled ?? false,
         launch_timezone: flags?.launch_timezone ?? 'America/Los_Angeles',
         analytics_retention_days: flags?.analytics_retention_days ?? 90,
     });
@@ -1011,7 +990,7 @@ export default function Settings({ settings_rows = [], general, mail, payment, p
                                     <Label htmlFor="mail_from_name">From name</Label>
                                     <Input
                                         id="mail_from_name"
-                                        placeholder="AI SaaS Directory"
+                                        placeholder="BestSaaS"
                                         value={mailForm.data.mail_from_name}
                                         onChange={(e) => mailForm.setData('mail_from_name', e.target.value)}
                                     />
@@ -1049,135 +1028,9 @@ export default function Settings({ settings_rows = [], general, mail, payment, p
                 </div>
             )}
 
-            {/* Payment Gateway & Sponsored Hero Slot */}
+            {/* Payment gateway */}
             {tab === 'payment' && (
                 <div className="max-w-2xl space-y-6">
-                <Card className="p-6">
-                    <div className="mb-3 flex items-center justify-between gap-2">
-                        <div>
-                            <h2 className="text-base font-semibold">Homepage Hero Sponsored / Paid Link Slot</h2>
-                            <p className="mt-0.5 text-xs text-muted-foreground">
-                                Displays 1 featured sponsored product or paid link directly in the homepage hero spotlight. Works with or without Stripe enabled.
-                            </p>
-                        </div>
-                        <Badge variant={heroSponsorForm.data.hero_sponsor_enabled ? 'success' : 'default'}>
-                            {heroSponsorForm.data.hero_sponsor_enabled ? 'Active' : 'Empty CTA'}
-                        </Badge>
-                    </div>
-                    <form
-                        onSubmit={(e) => {
-                            e.preventDefault();
-                            heroSponsorForm.transform((d) => ({
-                                ...d,
-                                hero_sponsor_product_id: d.hero_sponsor_product_id === '' ? null : Number(d.hero_sponsor_product_id),
-                            }));
-                            heroSponsorForm.put('/admin/settings', { preserveScroll: true });
-                        }}
-                        className="space-y-4"
-                    >
-                        <label className="flex items-center gap-3 rounded-md border border-border bg-muted/30 p-3">
-                            <input
-                                type="checkbox"
-                                checked={heroSponsorForm.data.hero_sponsor_enabled}
-                                onChange={(e) => heroSponsorForm.setData('hero_sponsor_enabled', e.target.checked)}
-                            />
-                            <span className="text-sm font-medium">Enable Homepage Hero Sponsored Product / Paid Link</span>
-                        </label>
-
-                        <div>
-                            <Label htmlFor="hero_sponsor_product_id">Pick an existing listed product (optional)</Label>
-                            <select
-                                id="hero_sponsor_product_id"
-                                value={heroSponsorForm.data.hero_sponsor_product_id}
-                                onChange={(e) => heroSponsorForm.setData('hero_sponsor_product_id', e.target.value ? Number(e.target.value) : '')}
-                                className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-sm"
-                            >
-                                <option value="">— Custom external paid link (enter details below) —</option>
-                                {published_products.map((p) => (
-                                    <option key={p.id} value={p.id}>
-                                        {p.name} (/products/{p.slug})
-                                    </option>
-                                ))}
-                            </select>
-                        </div>
-
-                        <div className="grid gap-4 sm:grid-cols-2">
-                            <div>
-                                <Label htmlFor="hero_sponsor_name">Sponsor / Product Name</Label>
-                                <Input
-                                    id="hero_sponsor_name"
-                                    placeholder="e.g. Acme AI"
-                                    value={heroSponsorForm.data.hero_sponsor_name}
-                                    onChange={(e) => heroSponsorForm.setData('hero_sponsor_name', e.target.value)}
-                                />
-                            </div>
-                            <div>
-                                <Label htmlFor="hero_sponsor_url">Paid Destination URL</Label>
-                                <Input
-                                    id="hero_sponsor_url"
-                                    type="url"
-                                    placeholder="https://sponsor-site.com/?ref=newmicrosaas"
-                                    value={heroSponsorForm.data.hero_sponsor_url}
-                                    onChange={(e) => heroSponsorForm.setData('hero_sponsor_url', e.target.value)}
-                                />
-                            </div>
-                        </div>
-
-                        <div>
-                            <Label htmlFor="hero_sponsor_tagline">Short Pitch / Tagline</Label>
-                            <Input
-                                id="hero_sponsor_tagline"
-                                placeholder="One-line pitch shown in the hero card"
-                                value={heroSponsorForm.data.hero_sponsor_tagline}
-                                onChange={(e) => heroSponsorForm.setData('hero_sponsor_tagline', e.target.value)}
-                            />
-                        </div>
-
-                        <div className="grid gap-4 sm:grid-cols-3">
-                            <div>
-                                <Label htmlFor="hero_sponsor_logo_url">Logo URL (optional)</Label>
-                                <Input
-                                    id="hero_sponsor_logo_url"
-                                    placeholder="https://.../logo.png"
-                                    value={heroSponsorForm.data.hero_sponsor_logo_url}
-                                    onChange={(e) => heroSponsorForm.setData('hero_sponsor_logo_url', e.target.value)}
-                                />
-                            </div>
-                            <div>
-                                <Label htmlFor="hero_sponsor_badge">Badge Label</Label>
-                                <Input
-                                    id="hero_sponsor_badge"
-                                    placeholder="Sponsored"
-                                    value={heroSponsorForm.data.hero_sponsor_badge}
-                                    onChange={(e) => heroSponsorForm.setData('hero_sponsor_badge', e.target.value)}
-                                />
-                            </div>
-                            <div>
-                                <Label htmlFor="hero_sponsor_cta_label">Button Label</Label>
-                                <Input
-                                    id="hero_sponsor_cta_label"
-                                    placeholder="Visit site"
-                                    value={heroSponsorForm.data.hero_sponsor_cta_label}
-                                    onChange={(e) => heroSponsorForm.setData('hero_sponsor_cta_label', e.target.value)}
-                                />
-                            </div>
-                        </div>
-
-                        <label className="flex items-center gap-2.5 text-sm">
-                            <input
-                                type="checkbox"
-                                checked={heroSponsorForm.data.hero_sponsor_dofollow}
-                                onChange={(e) => heroSponsorForm.setData('hero_sponsor_dofollow', e.target.checked)}
-                            />
-                            <span>Use direct <code>dofollow</code> link (unchecked uses <code>rel=&quot;sponsored&quot;</code>)</span>
-                        </label>
-
-                        <Button type="submit" disabled={heroSponsorForm.processing}>
-                            Save Hero Sponsor Slot
-                        </Button>
-                    </form>
-                </Card>
-
                 <Card className="p-6">
                     <h2 className="mb-2 text-base font-semibold">Payment Gateway (Stripe)</h2>
                     <p className="mb-4 text-sm text-muted-foreground">
@@ -1296,7 +1149,7 @@ export default function Settings({ settings_rows = [], general, mail, payment, p
                                     id="seo_home_title"
                                     value={seoForm.data.seo_home_title}
                                     onChange={(e) => seoForm.setData('seo_home_title', e.target.value)}
-                                    placeholder="NewMicroSaaS — Discover the Best Micro-SaaS & AI Tools"
+                                    placeholder="BestSaaS — Discover Better Software"
                                     maxLength={160}
                                 />
                             </div>
@@ -1312,7 +1165,7 @@ export default function Settings({ settings_rows = [], general, mail, payment, p
                                     maxLength={320}
                                     value={seoForm.data.seo_home_description}
                                     onChange={(e) => seoForm.setData('seo_home_description', e.target.value)}
-                                    placeholder="Discover, compare, and launch curated micro-SaaS and AI software products with honest community reviews, deals, and daily launches."
+                                    placeholder="Discover, compare, and explore SaaS tools that help you work smarter and grow faster."
                                     className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
                                 />
                             </div>
@@ -1323,7 +1176,7 @@ export default function Settings({ settings_rows = [], general, mail, payment, p
                                     id="seo_default_og_image"
                                     value={seoForm.data.seo_default_og_image}
                                     onChange={(e) => seoForm.setData('seo_default_og_image', e.target.value)}
-                                    placeholder="https://newmicrosaas.com/og-cover.png (defaults to site logo if blank)"
+                                    placeholder="https://bestsaas.io/og-cover.png (defaults to site logo if blank)"
                                 />
                             </div>
 
@@ -1331,11 +1184,11 @@ export default function Settings({ settings_rows = [], general, mail, payment, p
                             <div className="rounded-lg border border-border bg-muted/30 p-4">
                                 <p className="mb-1 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">Google Search Preview</p>
                                 <p className="truncate text-base font-medium text-[#1a0dab] dark:text-blue-400">
-                                    {seoForm.data.seo_home_title || `${general?.app_name ?? 'NewMicroSaaS'} — Discover the Best Micro-SaaS & AI Tools`}
+                                    {seoForm.data.seo_home_title || `${general?.app_name ?? 'BestSaaS'} — Discover Better Software`}
                                 </p>
-                                <p className="text-xs text-emerald-700 dark:text-emerald-400">{typeof window !== 'undefined' ? window.location.origin : 'https://newmicrosaas.com'}/</p>
+                                <p className="text-xs text-emerald-700 dark:text-emerald-400">{typeof window !== 'undefined' ? window.location.origin : 'https://bestsaas.io'}/</p>
                                 <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">
-                                    {seoForm.data.seo_home_description || 'Discover, compare, and launch curated micro-SaaS and AI software products with honest community reviews, deals, and daily launches.'}
+                                    {seoForm.data.seo_home_description || 'Discover, compare, and explore SaaS tools that help you work smarter and grow faster.'}
                                 </p>
                             </div>
                         </div>
@@ -1442,7 +1295,7 @@ export default function Settings({ settings_rows = [], general, mail, payment, p
                                     disabled={!is_super_admin}
                                     value={seoForm.data.seo_custom_head_scripts}
                                     onChange={(e) => seoForm.setData('seo_custom_head_scripts', e.target.value)}
-                                    placeholder={'<script defer data-domain="newmicrosaas.com" src="https://plausible.io/js/script.js"></script>'}
+                                    placeholder={'<script defer data-domain="bestsaas.io" src="https://plausible.io/js/script.js"></script>'}
                                     className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2 font-mono text-xs focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 disabled:opacity-60"
                                 />
                             </div>

@@ -9,7 +9,6 @@ use App\Domain\Catalog\Presenters\ProductCardPresenter;
 use App\Domain\Discovery\Data\RankingWeights;
 use App\Domain\Discovery\Data\TrendingWindow;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Cache;
 
 class HomeFeed
@@ -19,9 +18,6 @@ class HomeFeed
     public const TTL = 300;
 
     private const LIMIT = 8;
-
-    /** Products on one page of the homepage list. */
-    public const PER_PAGE = 12;
 
     /**
      * @return array{featured: list<array>, trending: array<string, list<array>>, todayLaunches: list<array>, recent: list<array>, topRated: list<array>, categories: list<array>}
@@ -131,29 +127,6 @@ class HomeFeed
         return $query->orderByRaw('COALESCE(last_activity_at, published_at, created_at) desc')->orderByDesc('id');
     }
 
-    /**
-     * One numbered page of the homepage list. `today` ranks every published product, `week` only this week's,
-     * `updated` puts the latest activity first. A page past the end shows the last page.
-     *
-     * @param  'today'|'week'|'updated'  $tab
-     */
-    public static function listing(string $tab, ?string $category, int $page): LengthAwarePaginator
-    {
-        $query = ($tab === 'week' ? self::publishedThisWeek() : self::published())
-            ->when($category, fn (Builder $q, string $slug) => $q->whereHas('categories', fn ($c) => $c->where('categories.slug', $slug)));
-        $total = $query->count();
-        $page = max(1, min($page, (int) ceil($total / self::PER_PAGE)));
-
-        $tab === 'updated' ? self::updatedOrder($query) : self::rankedOrder($query);
-        $cards = $query->with('categories:id,name,slug')->forPage($page, self::PER_PAGE)->get()
-            ->map(fn (Product $p) => ProductCardPresenter::card($p));
-
-        return (new LengthAwarePaginator($cards, $total, self::PER_PAGE, $page, ['path' => '/']))
-            ->appends(array_filter(['list' => $tab === 'today' ? null : $tab, 'category' => $category]))
-            ->fragment('products')
-            ->onEachSide(1);
-    }
-
     private static function publishedThisWeek(): Builder
     {
         $week = [now()->startOfWeek(), now()->endOfWeek()];
@@ -181,7 +154,7 @@ class HomeFeed
         return Category::query()
             ->whereNull('parent_id')
             ->withCount(['products' => fn (Builder $q) => $q->where('products.status', ProductStatus::Published->value)])
-            ->orderByDesc('products_count')->orderBy('sort_order')->orderBy('name')
+            ->orderBy('sort_order')->orderBy('name')
             ->limit(12)->get()
             ->map(fn (Category $c) => [
                 'id' => $c->id,

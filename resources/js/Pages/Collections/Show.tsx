@@ -35,7 +35,7 @@ export default function CollectionShow({ collection, products, seo }: Props) {
                 <link head-key="canonical" rel="canonical" href={seo.canonical} />
                 {seo.noindex && <meta head-key="robots" name="robots" content="noindex, follow" />}
             </Head>
-            <div className="mx-auto w-full max-w-[1440px] px-4 py-10 sm:px-6 lg:px-8 xl:px-10">
+            <div className="mx-auto w-full max-w-[1280px] px-4 py-10 sm:px-6 lg:px-8">
                 <AdminFlash />
                 <div className="mb-4 text-sm text-muted-foreground">
                     <Link href="/collections" className="hover:underline">

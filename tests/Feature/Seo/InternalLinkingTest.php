@@ -55,7 +55,7 @@ it('links every sitemap page from another page, starting at the homepage', funct
             if ($link !== $path) {
                 $inbound[$link] = true;
             }
-            $isList = preg_match('#^/(products|alternatives|forum|blog|tools|categories|collections|launches|deals)?(\?page=\d+)?$#', $link) === 1;
+            $isList = preg_match('#^/(software|compare|alternatives|forum|blog|tools|categories|collections|launches|deals)?(\?page=\d+)?$#', $link) === 1;
             if ($isList && ! isset($seen[$link])) {
                 $seen[$link] = true;
                 $queue[] = $link;
@@ -75,18 +75,18 @@ it('links a new tool page from the hub, the product and related tool pages as so
 
     $new->update(['status' => ProductStatus::Published, 'published_at' => now()]);
 
-    foreach (['/alternatives', "/products/{$new->slug}", '/alternatives/jasper'] as $page) {
+    foreach (['/alternatives', "/software/{$new->slug}", '/alternatives/jasper'] as $page) {
         expect(crawlerLinks($this->get($page)->assertOk()->getContent()))->toContain('/alternatives/copyai');
     }
-    $this->get("/products/{$new->slug}")->assertInertia(fn (Assert $p) => $p->where('product.alternative_links', [['name' => 'Copy.ai', 'slug' => 'copyai']]));
+    $this->get("/software/{$new->slug}")->assertInertia(fn (Assert $p) => $p->where('product.alternative_links', [['name' => 'Copy.ai', 'slug' => 'copyai']]));
 });
 
 it('links a product to its own alternatives page once another product names it', function () {
     Product::factory()->published()->create(['name' => 'Box', 'slug' => 'box']);
-    expect(crawlerLinks($this->get('/products/box')->getContent()))->not->toContain('/alternatives/box');
+    expect(crawlerLinks($this->get('/software/box')->getContent()))->not->toContain('/alternatives/box');
 
     Product::factory()->published()->create(['alternatives_to' => ['Box']]);
-    expect(crawlerLinks($this->get('/products/box')->getContent()))->toContain('/alternatives/box');
+    expect(crawlerLinks($this->get('/software/box')->getContent()))->toContain('/alternatives/box');
 });
 
 it('redirects the old hyphenated tool addresses and keeps real ones', function () {

@@ -150,7 +150,7 @@ it('dispatches RecomputeTrending to the queue every ten minutes', function () {
 });
 
 it('lists top rated products only above the review threshold and shows an empty state otherwise', function () {
-    $this->get('/products?sort=rated')->assertOk()->assertInertia(fn ($p) => $p->where('products.data', []));
+    $this->get('/software?sort=rated')->assertOk()->assertInertia(fn ($p) => $p->where('products.data', []));
 
     $few = Product::factory()->published()->create(['reviews_count' => 2, 'rating_avg' => 5, 'weighted_rating' => 4.9]);
     $none = Product::factory()->published()->create();

@@ -1,7 +1,7 @@
 @php
-    $siteName = config('app.name', 'NewMicroSaaS');
-    $homeTitle = $siteName.' — Discover the Best Micro-SaaS & AI Tools';
-    $homeDescription = 'Discover, compare, and launch curated micro-SaaS and AI software products with honest community reviews, deals, and daily launches.';
+    $siteName = config('app.name', 'BestSaaS');
+    $homeTitle = $siteName.' — Discover Better Software';
+    $homeDescription = 'Discover, compare, and explore SaaS tools that help you work smarter and grow faster.';
     $logoUrl = '';
     $googleVerify = '';
     $bingVerify = '';
@@ -16,7 +16,7 @@
         /** @var \App\Domain\Admin\Services\Settings $siteSettings */
         $siteSettings = app(\App\Domain\Admin\Services\Settings::class);
         $siteName = trim((string) $siteSettings->get('app_name', $siteName)) ?: $siteName;
-        $homeTitle = trim((string) $siteSettings->get('seo_home_title', '')) ?: ($siteName.' — Discover the Best Micro-SaaS & AI Tools');
+        $homeTitle = trim((string) $siteSettings->get('seo_home_title', '')) ?: ($siteName.' — Discover Better Software');
         $homeDescription = trim((string) $siteSettings->get('seo_home_description', ''))
             ?: trim((string) $siteSettings->get('app_description', $homeDescription))
             ?: $homeDescription;
@@ -139,6 +139,7 @@
         @endif
 
         <script>
+            document.documentElement.classList.add('js');
             window.__SITE_NAME__ = @json($siteName);
             (function () {
                 try {
@@ -148,6 +149,14 @@
                 } catch (e) {}
             })();
         </script>
+        @if ($fallback !== null)
+            {{-- The plain crawler text looks nothing like the page, so people with JavaScript don't see it before React
+                 draws. It appears after 5 seconds in case the scripts never load. --}}
+            <style>
+                .js .crawler-text { animation: show-server-fallback 0s 5s both; }
+                @keyframes show-server-fallback { from { visibility: hidden; } to { visibility: visible; } }
+            </style>
+        @endif
 
         @if ($gtmId !== '' && preg_match('/^[A-Za-z0-9_-]+$/', $gtmId))
             <!-- Google Tag Manager -->

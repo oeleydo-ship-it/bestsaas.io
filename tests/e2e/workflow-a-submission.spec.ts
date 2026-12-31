@@ -57,7 +57,7 @@ test('a member submits a site, an admin approves it, and it goes live', async ({
     await expect(member.getByText(/in review|waiting for review|submitted/i).first()).toBeVisible();
 
     // Not public yet.
-    await member.goto('/products');
+    await member.goto('/software');
     await expect(member.getByText(NAME)).toHaveCount(0);
     await memberCtx.close();
 
@@ -74,10 +74,10 @@ test('a member submits a site, an admin approves it, and it goes live', async ({
     await expect(admin.getByText(/It is now live/).first()).toBeVisible();
     await adminCtx.close();
 
-    // ---- public: visible on / and /products -------------------------------------------------------------------------
+    // ---- public: visible on / and /software -------------------------------------------------------------------------
     const publicCtx = await browser.newContext();
     const visitor = await publicCtx.newPage();
-    await visitor.goto('/products');
+    await visitor.goto('/software');
     await expect(visitor.getByText(NAME).first()).toBeVisible();
     await visitor.goto('/');
     await expect(visitor.getByText(NAME).first()).toBeVisible();

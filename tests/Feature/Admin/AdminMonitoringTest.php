@@ -83,9 +83,9 @@ it('maintenance mode returns 503 to guests and regular users while letting admin
     $admin = roleUser('admin');
 
     $this->get('/')->assertStatus(503);
-    $this->get('/products')->assertStatus(503);
-    $this->actingAs($user)->get('/products')->assertStatus(503);
-    $this->actingAs($mod)->get('/products')->assertStatus(503);
+    $this->get('/software')->assertStatus(503);
+    $this->actingAs($user)->get('/software')->assertStatus(503);
+    $this->actingAs($mod)->get('/software')->assertStatus(503);
 
     // Admins bypass maintenance mode on public and admin routes.
     $this->actingAs($admin)->get('/')->assertOk();

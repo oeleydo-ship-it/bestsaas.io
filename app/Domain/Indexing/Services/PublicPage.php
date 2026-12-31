@@ -15,7 +15,7 @@ final class PublicPage
     /** @var array<string, class-string<Model>> */
     public const TYPES = ['blog' => BlogPost::class, 'products' => Product::class, 'forum' => ForumPost::class];
 
-    private const PATHS = ['blog' => '/blog/', 'products' => '/products/', 'forum' => '/forum/'];
+    private const PATHS = ['blog' => '/blog/', 'products' => '/software/', 'forum' => '/forum/'];
 
     /** A change to one of these is worth another visit. Votes, views, scores, pins and activity dates are not. */
     private const CONTENT = [

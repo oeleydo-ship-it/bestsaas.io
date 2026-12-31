@@ -27,7 +27,7 @@ class InternalLinks
         Product::query()->where('status', $published)->orderByDesc('votes_count')->limit(300)->get(['id', 'name', 'slug', 'tagline', 'pricing_model'])
             ->each(function (Product $p) use ($add) {
                 $pricing = $p->pricing_model instanceof \BackedEnum ? $p->pricing_model->value : (string) $p->pricing_model;
-                $add('/products/'.$p->slug, $p->name, trim($p->tagline.($pricing !== '' ? " ({$pricing})" : '')));
+                $add('/software/'.$p->slug, $p->name, trim($p->tagline.($pricing !== '' ? " ({$pricing})" : '')));
             });
         Category::query()->whereHas('products', fn ($q) => $q->where('status', $published))->limit(200)->get(['id', 'name', 'slug'])
             ->each(fn (Category $c) => $add('/categories/'.$c->slug, $c->name, 'Product category', 0.03));

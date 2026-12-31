@@ -46,7 +46,7 @@ export default function Index({ featured, posts, categories, tags, filters, seo 
         <PublicLayout>
             <Head title={seo.title}>{seo.description && <meta head-key="description" name="description" content={seo.description} />}</Head>
 
-            <div className="mx-auto max-w-[1440px] px-4 py-10 sm:px-6 lg:px-8 xl:px-10">
+            <div className="mx-auto max-w-[1280px] px-4 py-10 sm:px-6 lg:px-8">
                 <header className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-border pb-6">
                     <div>
                         <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{filters.category || (filters.tag_name ? `#${filters.tag_name}` : 'Blog & Guides')}</h1>
@@ -148,7 +148,7 @@ export default function Index({ featured, posts, categories, tags, filters, seo 
                     <EmptyState
                         icon={<BookOpen className="h-6 w-6" aria-hidden="true" />}
                         title={filtered ? 'No matching articles' : 'No blog articles yet'}
-                        description={filtered ? 'Try another search or topic.' : 'Check back soon for curated AI & SaaS guides, comparisons, and roundups.'}
+                        description={filtered ? 'Try another search or topic.' : 'Guides about choosing software will appear here.'}
                     />
                 ) : (
                     <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">

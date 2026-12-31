@@ -50,7 +50,7 @@ function ProductEditor({ product, options }: { product: OwnedProduct; options: P
         <Card className="p-6">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                    <Link href={`/products/${product.slug}`} className="text-lg font-semibold hover:underline">
+                    <Link href={`/software/${product.slug}`} className="text-lg font-semibold hover:underline">
                         {product.name}
                     </Link>
                     <Badge variant="default">{product.status}</Badge>
@@ -127,7 +127,7 @@ function ProductEditor({ product, options }: { product: OwnedProduct; options: P
 
                 <div className="grid gap-4 sm:grid-cols-2">
                     <div>
-                        <Label htmlFor={`pricing-${product.id}`}>Pricing model</Label>
+                        <Label htmlFor={`pricing-${product.id}`}>Pricing model (reviewed first)</Label>
                         <NativeSelect
                             id={`pricing-${product.id}`}
                             value={form.data.pricing_model}
@@ -178,7 +178,7 @@ export default function Products({ products, options }: Props) {
                     description="Verify domain ownership on any published product to manage it here."
                     action={
                         <Button asChild variant="secondary">
-                            <Link href="/products">Browse products</Link>
+                            <Link href="/software">Browse products</Link>
                         </Button>
                     }
                 />

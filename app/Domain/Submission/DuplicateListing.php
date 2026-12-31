@@ -50,7 +50,7 @@ class DuplicateListing extends RuntimeException
         return [
             'published' => $published,
             'message' => $this->publicMessage(),
-            'product' => $published ? ['name' => $this->product->name, 'slug' => $slug, 'url' => '/products/'.$slug] : null,
+            'product' => $published ? ['name' => $this->product->name, 'slug' => $slug, 'url' => '/software/'.$slug] : null,
             'actions' => [
                 'request_ownership' => $action('request_ownership'),
                 'suggest_edit' => $action('suggest_edit'),

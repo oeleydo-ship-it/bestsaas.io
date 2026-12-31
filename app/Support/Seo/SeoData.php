@@ -4,6 +4,7 @@ namespace App\Support\Seo;
 
 use App\Domain\Catalog\Models\Product;
 use App\Domain\Catalog\Presenters\ProductCardPresenter;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
 /**
  * Standardized SEO & OpenGraph metadata payload shared with Inertia pages.
@@ -20,7 +21,7 @@ final class SeoData
         $title = PageTitle::extend($title, $contents);
         $description = trim((string) ($product->tagline ?: mb_strimwidth((string) ($product->description ?? ''), 0, 160, '…')));
         if ($description === '') {
-            $description = "Discover {$product->name} on AI SaaS Directory.";
+            $description = "Discover {$product->name} on BestSaaS.";
         }
 
         $logo = ProductCardPresenter::logoUrl($product->logo_path);
@@ -40,6 +41,30 @@ final class SeoData
                 'image' => $image,
             ], fn ($v) => $v !== null),
         ];
+    }
+
+    /**
+     * Page 2 and later of a list: its own address, title and description, so search engines can reach every item. A page
+     * past the end does not exist. Filtered views (noindex) are left as they are.
+     *
+     * @param  array<string, mixed>  $seo
+     * @return array<string, mixed>
+     */
+    public static function page(array $seo, LengthAwarePaginator $list): array
+    {
+        $n = $list->currentPage();
+        if ($n === 1 || ($seo['noindex'] ?? false)) {
+            return $seo;
+        }
+        abort_if($n > $list->lastPage(), 404);
+        $suffix = " — Page {$n}";
+
+        return [
+            'title' => PageTitle::fit($seo['title'], PageTitle::MAX - mb_strlen($suffix)).$suffix,
+            'description' => "Page {$n}. {$seo['description']}",
+            'canonical' => $seo['canonical'].(str_contains($seo['canonical'], '?') ? '&' : '?')."page={$n}",
+            'complete_list' => true,
+        ] + $seo;
     }
 
     /** @return array<string, mixed> */

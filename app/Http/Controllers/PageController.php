@@ -23,8 +23,11 @@ class PageController extends Controller
     public function renderPage(Page $page): Response
     {
         // About, privacy and terms fall back to the text of the built-in page they replace.
-        $summary = $page->excerpt ?: (config('page_seo')['Static/'.ucfirst($page->slug)]['description'] ?? null);
-        $metaTitle = PageTitle::extend(PageTitle::editorial($page->meta_title, $page->title), $summary);
+        $builtIn = config('page_seo')['Static/'.ucfirst($page->slug)] ?? [];
+        $summary = $page->excerpt ?: ($builtIn['description'] ?? null);
+        // A title nobody wrote only repeats the heading; the built-in one says more.
+        $written = filled($page->meta_title) && $page->meta_title !== $page->title;
+        $metaTitle = PageTitle::extend(! $written && isset($builtIn['title']) ? $builtIn['title'] : PageTitle::editorial($page->meta_title, $page->title), $summary);
         $metaDescription = $page->meta_description ?: $summary;
 
         return Inertia::render('Cms/Show', [

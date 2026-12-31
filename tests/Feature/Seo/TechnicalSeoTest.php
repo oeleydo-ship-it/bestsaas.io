@@ -125,7 +125,7 @@ it('links related threads in the same topic, the topic hub and the author\'s pub
         ->where('related.threads', fn ($threads) => collect($threads)->pluck('href')->all() === ["/forum/{$sibling->slug}"])
         ->where('related.hubs.0', ['label' => 'All General discussions', 'href' => '/forum/t/general'])
         ->where('related.author.username', 'maker_jo')
-        ->where('related.author.products', fn ($products) => collect($products)->pluck('href')->all() === ["/products/{$live->slug}"])
+        ->where('related.author.products', fn ($products) => collect($products)->pluck('href')->all() === ["/software/{$live->slug}"])
         ->where('seo.breadcrumbs.2', ['name' => 'General', 'url' => '/forum/t/general']));
 });
 
@@ -155,7 +155,7 @@ it('noindexes thin and private profiles and links a founder\'s published listing
     $this->get('/u/founder_fi')->assertOk()
         ->assertSee('<meta inertia="robots" name="robots" content="index, follow">', false)
         ->assertInertia(fn (Assert $page) => $page
-            ->where('products', fn ($products) => collect($products)->pluck('href')->all() === ["/products/{$product->slug}"]));
+            ->where('products', fn ($products) => collect($products)->pluck('href')->all() === ["/software/{$product->slug}"]));
 
     $founder->profile->forceFill(['is_public' => false])->save();
     $this->get('/u/founder_fi')->assertSee('content="noindex, follow"', false);

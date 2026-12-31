@@ -7,11 +7,13 @@ use App\Domain\Catalog\Models\Category;
 use App\Domain\Catalog\Models\Product;
 use App\Domain\Content\Models\BlogPost;
 use App\Domain\Content\Models\Page;
+use App\Domain\Discovery\Models\Comparison;
 use App\Domain\Discovery\Models\ProductCollection;
 use App\Domain\Discovery\Services\AlternativeTools;
 use App\Domain\Forum\Models\ForumPost;
 use App\Domain\Forum\Models\ForumTopic;
 use App\Domain\Forum\Support\ForumSeo;
+use App\Support\LegacySections;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -61,7 +63,7 @@ class SitemapGenerator implements ShouldQueue
     /** @return list<string> */
     public static function sectionNames(): array
     {
-        return [...['static', 'products', 'categories', 'collections', 'pages', 'blog', 'forumtopics', 'forum', 'alternatives'], ...array_keys(self::$sources)];
+        return [...['static', 'products', 'categories', 'collections', 'pages', 'blog', 'forumtopics', 'forum', 'alternatives', 'comparisons'], ...array_keys(self::$sources)];
     }
 
     /** Something indexable changed: the next sitemap request regenerates. */
@@ -105,6 +107,10 @@ class SitemapGenerator implements ShouldQueue
         $chunks = [];
         $allUrls = [];
         $record = function (string $file, array $urls) use ($disk, &$chunks, &$allUrls): void {
+            $urls = array_values(array_filter($urls, fn (array $u) => ! LegacySections::hides($u['loc'])));
+            if ($urls === []) {
+                return;
+            }
             $this->writeUrlSet($disk, $file, $urls);
             $dates = array_filter(array_column($urls, 'lastmod'));
             $chunks[$file] = $dates === [] ? null : max($dates);
@@ -118,9 +124,11 @@ class SitemapGenerator implements ShouldQueue
         $staticUrls = [
             $static('/', 'daily', 1.0),
             $static('/forum', 'hourly', 0.9),
-            $static('/products', 'daily', 0.9),
+            $static('/software', 'daily', 0.9),
             $static('/launches', 'daily', 0.8),
             $static('/categories', 'weekly', 0.8),
+            $static('/finder', 'monthly', 0.7),
+            $static('/compare', 'weekly', 0.7),
             $static('/deals', 'daily', 0.7),
             $static('/alternatives', 'weekly', 0.6),
             $static('/collections', 'weekly', 0.6),
@@ -147,7 +155,7 @@ class SitemapGenerator implements ShouldQueue
                 $urls = [];
                 foreach ($rows as $p) {
                     $urls[] = [
-                        'loc' => url("/products/{$p->slug}"),
+                        'loc' => url("/software/{$p->slug}"),
                         'lastmod' => ($p->content_updated_at ?? $p->published_at ?? $p->created_at)?->toAtomString(),
                         'changefreq' => 'weekly',
                         'priority' => 0.8,
@@ -296,7 +304,7 @@ class SitemapGenerator implements ShouldQueue
 
         // 8. Programmatic "Alternative To" tool pages.
         $altUrls = [];
-        foreach (AlternativeTools::compute() as $tool) {
+        foreach (AlternativeTools::compute() + AlternativeTools::curated() as $tool) {
             $altUrls[] = [
                 'loc' => url("/alternatives/{$tool['slug']}"),
                 'lastmod' => $tool['lastmod'],
@@ -308,7 +316,14 @@ class SitemapGenerator implements ShouldQueue
             $record('alternatives-1.xml', $altUrls);
         }
 
-        // 9. Registered sections (future: micro-SaaS idea pages, etc.).
+        // 8b. Comparisons an editor has reviewed. Any other pair is noindex, so it is not listed.
+        $comparisons = Comparison::query()->public()->with(['productA:id,slug', 'productB:id,slug'])->orderBy('id')->get()
+            ->map(fn (Comparison $c) => ['loc' => url($c->path()), 'lastmod' => $c->updated_at?->toAtomString(), 'changefreq' => 'monthly', 'priority' => 0.7])->all();
+        foreach (array_chunk($comparisons, $chunkSize) as $i => $rows) {
+            $record('comparisons-'.($i + 1).'.xml', $rows);
+        }
+
+        // 9. Registered sections (see registerSource()).
         foreach (self::$sources as $name => $source) {
             $rows = [];
             foreach ($source() as $row) {

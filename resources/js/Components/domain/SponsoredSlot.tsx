@@ -24,10 +24,7 @@ export function SponsoredSlot({ items = [], className = '' }: { items?: Sponsore
     return (
         <aside aria-label="Sponsored placements" className={className}>
             <div className="mb-2 flex items-center justify-between">
-                <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Sponsored</span>
-                <Link href="/pricing#sponsored" className="text-xs text-muted-foreground hover:text-foreground">
-                    Advertise here
-                </Link>
+                <span className="text-sm font-semibold">Sponsored</span>
             </div>
             <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {items.map((item) => (
@@ -45,7 +42,7 @@ export function SponsoredSlot({ items = [], className = '' }: { items?: Sponsore
                             )}
                             <div className="min-w-0 flex-1">
                                 <div className="flex flex-wrap items-center gap-2">
-                                    <Link href={`/products/${item.slug}`} className="font-semibold text-foreground hover:underline">
+                                    <Link href={`/software/${item.slug}`} className="font-semibold text-foreground hover:underline">
                                         {item.name}
                                     </Link>
                                     <Badge variant="default">Sponsored</Badge>

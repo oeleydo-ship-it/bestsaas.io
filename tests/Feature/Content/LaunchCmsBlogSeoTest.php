@@ -196,7 +196,7 @@ it('uploads and streams blog cover/inline images (PNG and sanitized SVG)', funct
         ->post('/admin/blog', [
             'title' => 'Visual Guide to AI Tools',
             'slug' => 'visual-guide-ai-tools',
-            'content' => "<h2>Overview</h2><p><strong>Great</strong> tools with <a href=\"javascript:alert(1)\">bad link</a> and <a href=\"/products/demo\">good link</a>.</p><script>alert(1)</script><figure><img src=\"{$url}\" alt=\"Hero\" /></figure>",
+            'content' => "<h2>Overview</h2><p><strong>Great</strong> tools with <a href=\"javascript:alert(1)\">bad link</a> and <a href=\"/software/demo\">good link</a>.</p><script>alert(1)</script><figure><img src=\"{$url}\" alt=\"Hero\" /></figure>",
             'cover_image_url' => $url,
             'og_image_url' => $url,
             'status' => 'published',
@@ -207,7 +207,7 @@ it('uploads and streams blog cover/inline images (PNG and sanitized SVG)', funct
     expect($saved?->cover_image_url)->toBe($url);
     expect($saved?->content)->toContain('<h2>Overview</h2>');
     expect($saved?->content)->toContain('<strong>Great</strong>');
-    expect($saved?->content)->toContain('href="/products/demo"');
+    expect($saved?->content)->toContain('href="/software/demo"');
     expect($saved?->content)->not->toContain('<script');
     expect($saved?->content)->not->toContain('javascript:');
 });

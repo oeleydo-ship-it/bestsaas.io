@@ -9,17 +9,18 @@ use App\Domain\Catalog\Models\ProductLink;
 use App\Domain\Catalog\Models\Tag;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
 /**
  * Well-known, real SaaS products (CRM, invoicing, project management, ...) with their official website links, so a
  * fresh directory has a useful catalog and every alternatives page has something to compare against.
  *
- * Production gets it from migrations 2026_12_18_000300 (first wave) and 2026_12_18_000400 (CATALOG_EXTENDED) on
- * `php artisan migrate`; it is also part of
- * DatabaseSeeder and ProductionSeeder, and can be re-run any time: `php artisan db:seed --class=PopularSaasSeeder`.
+ * Production gets it from migration 2026_12_31_000400 on `php artisan migrate`, and from ProductionSeeder. It can be
+ * re-run any time: `php artisan db:seed --class=PopularSaasSeeder`. Listings are not marked as verified: nobody checked them.
  * Idempotent: a product that already exists (by slug or website host) is left untouched, so admin edits survive.
- * Products in the same group are pinned to each other as curated alternatives (product_alternatives).
+ * Products in the same group are listed as each other's alternatives (product_alternatives). `alternatives_to` stays empty:
+ * the site shows it as the maker's own claim.
  */
 class PopularSaasSeeder extends Seeder
 {
@@ -29,7 +30,7 @@ class PopularSaasSeeder extends Seeder
      */
     public const CATALOG = [
         'crm' => [
-            ['Salesforce', 'https://www.salesforce.com', 'The world\'s #1 AI CRM for sales, service and marketing.', 'Salesforce Sales Cloud is an enterprise CRM for managing leads, accounts, opportunities and forecasts, with a huge app marketplace and deep customisation.', 'paid', ['CRM'], ['enterprise', 'sales', 'ai']],
+            ['Salesforce', 'https://www.salesforce.com', 'CRM for sales, service and marketing.', 'Salesforce Sales Cloud is an enterprise CRM for managing leads, accounts, opportunities and forecasts, with a huge app marketplace and deep customisation.', 'paid', ['CRM'], ['enterprise', 'sales', 'ai']],
             ['HubSpot CRM', 'https://www.hubspot.com', 'Free CRM with marketing, sales and service hubs built in.', 'HubSpot gives growing teams a free CRM plus paid hubs for marketing automation, sales engagement, customer service and content management on one platform.', 'freemium', ['CRM', 'Marketing'], ['sales', 'marketing', 'startup']],
             ['Pipedrive', 'https://www.pipedrive.com', 'Sales CRM and pipeline management built for salespeople.', 'Pipedrive is a visual, deal-driven CRM that helps small and mid-sized sales teams track every deal stage, automate follow-ups and forecast revenue.', 'paid', ['CRM'], ['sales', 'pipeline']],
             ['Zoho CRM', 'https://www.zoho.com/crm/', 'Customisable CRM for businesses of every size.', 'Zoho CRM manages leads, contacts and deals with workflow automation, AI assistant Zia and tight integration with the wider Zoho suite.', 'freemium', ['CRM'], ['sales', 'smb']],
@@ -37,12 +38,12 @@ class PopularSaasSeeder extends Seeder
             ['Attio', 'https://attio.com', 'The AI-native CRM for the next era of companies.', 'Attio is a flexible, data-driven CRM that syncs your email and calendar to build a real-time, customisable view of every relationship.', 'freemium', ['CRM'], ['startup', 'ai']],
         ],
         'invoicing' => [
-            ['FreshBooks', 'https://www.freshbooks.com', 'Invoicing and accounting software for small businesses.', 'FreshBooks lets freelancers and small businesses send professional invoices, track time and expenses, accept online payments and run simple accounting.', 'paid', ['Invoicing', 'Finance'], ['freelancers', 'accounting']],
-            ['QuickBooks Online', 'https://quickbooks.intuit.com', 'Accounting software for invoicing, expenses and payroll.', 'QuickBooks Online by Intuit handles bookkeeping, invoicing, bill pay, payroll and tax-ready reports for small and medium-sized businesses.', 'paid', ['Finance', 'Invoicing'], ['accounting', 'smb']],
-            ['Xero', 'https://www.xero.com', 'Beautiful online accounting software for small businesses.', 'Xero connects your bank, sends invoices, reconciles transactions and integrates with 1,000+ apps for small businesses and their accountants.', 'paid', ['Finance', 'Invoicing'], ['accounting', 'smb']],
+            ['FreshBooks', 'https://www.freshbooks.com', 'Invoicing and accounting software for small businesses.', 'FreshBooks lets freelancers and small businesses send professional invoices, track time and expenses, accept online payments and run simple accounting.', 'paid', ['Invoicing', 'Accounting'], ['freelancers', 'accounting']],
+            ['QuickBooks Online', 'https://quickbooks.intuit.com', 'Accounting software for invoicing, expenses and payroll.', 'QuickBooks Online by Intuit handles bookkeeping, invoicing, bill pay, payroll and tax-ready reports for small and medium-sized businesses.', 'paid', ['Accounting', 'Invoicing'], ['accounting', 'smb']],
+            ['Xero', 'https://www.xero.com', 'Online accounting software for small businesses.', 'Xero connects your bank, sends invoices, reconciles transactions and integrates with other apps for small businesses and their accountants.', 'paid', ['Accounting', 'Invoicing'], ['accounting', 'smb']],
             ['Zoho Invoice', 'https://www.zoho.com/invoice/', 'Free invoicing software for small businesses.', 'Zoho Invoice creates professional invoices and quotes, sends payment reminders and accepts online payments, free for small businesses.', 'free', ['Invoicing'], ['freelancers', 'free']],
-            ['Invoice Ninja', 'https://invoiceninja.com', 'Open-source invoicing, quotes, payments and time tracking.', 'Invoice Ninja is a source-available invoicing platform you can use hosted or self-host, with quotes, recurring invoices, client portal and 40+ payment gateways.', 'freemium', ['Invoicing'], ['open-source', 'freelancers']],
-            ['Wave', 'https://www.waveapps.com', 'Free invoicing and accounting for small businesses.', 'Wave offers free invoicing and accounting software with paid add-ons for online payments, payroll and receipts, aimed at freelancers and very small businesses.', 'freemium', ['Invoicing', 'Finance'], ['free', 'freelancers']],
+            ['Invoice Ninja', 'https://invoiceninja.com', 'Open-source invoicing, quotes, payments and time tracking.', 'Invoice Ninja is a source-available invoicing platform you can use hosted or self-host, with quotes, recurring invoices, client portal and several payment gateways.', 'freemium', ['Invoicing'], ['open-source', 'freelancers']],
+            ['Wave', 'https://www.waveapps.com', 'Free invoicing and accounting for small businesses.', 'Wave offers free invoicing and accounting software with paid add-ons for online payments, payroll and receipts, aimed at freelancers and very small businesses.', 'freemium', ['Invoicing', 'Accounting'], ['free', 'freelancers']],
             ['Stripe Billing', 'https://stripe.com/billing', 'Recurring billing and invoicing for internet businesses.', 'Stripe Billing manages subscriptions, usage-based pricing, invoices and revenue recovery on top of Stripe payments.', 'paid', ['Invoicing', 'E-commerce'], ['payments', 'api', 'subscriptions']],
         ],
         'project-management' => [
@@ -74,12 +75,12 @@ class PopularSaasSeeder extends Seeder
         'website-builders' => [
             ['Webflow', 'https://webflow.com', 'Build professional, custom websites visually.', 'Webflow is a visual website builder with a powerful CMS, interactions and hosting, made for designers and marketing teams.', 'freemium', ['Website Builders'], ['no-code', 'cms']],
             ['Wix', 'https://www.wix.com', 'Create a website with drag-and-drop simplicity.', 'Wix is a website builder with hundreds of templates, an AI site generator, e-commerce, bookings and built-in hosting.', 'freemium', ['Website Builders'], ['no-code', 'smb']],
-            ['Squarespace', 'https://www.squarespace.com', 'Award-winning templates for websites and online stores.', 'Squarespace offers beautifully designed templates, domains, e-commerce and marketing tools in one all-in-one website platform.', 'paid', ['Website Builders', 'E-commerce'], ['templates', 'smb']],
+            ['Squarespace', 'https://www.squarespace.com', 'Templates for websites and online stores.', 'Squarespace offers designed templates, domains, e-commerce and marketing tools in one all-in-one website platform.', 'paid', ['Website Builders', 'E-commerce'], ['templates', 'smb']],
             ['Framer', 'https://www.framer.com', 'Design and publish real websites right on the canvas.', 'Framer lets designers build responsive, animated websites visually and publish them instantly with a built-in CMS and hosting.', 'freemium', ['Website Builders', 'Design'], ['no-code', 'animation']],
-            ['WordPress.com', 'https://wordpress.com', 'Build a site, sell your stuff, start a blog.', 'WordPress.com is managed WordPress hosting with themes, plugins and e-commerce, powered by the world\'s most popular CMS.', 'freemium', ['Website Builders'], ['cms', 'blogging']],
+            ['WordPress.com', 'https://wordpress.com', 'Build a site, sell your stuff, start a blog.', 'WordPress.com is managed WordPress hosting with themes, plugins and e-commerce.', 'freemium', ['Website Builders'], ['cms', 'blogging']],
         ],
         'e-commerce' => [
-            ['Shopify', 'https://www.shopify.com', 'The commerce platform behind millions of businesses.', 'Shopify lets you start, run and grow an online store with themes, checkout, payments, POS and thousands of apps.', 'paid', ['E-commerce'], ['store', 'payments']],
+            ['Shopify', 'https://www.shopify.com', 'Commerce platform for online and in-person selling.', 'Shopify lets you start, run and grow an online store with themes, checkout, payments, POS and thousands of apps.', 'paid', ['E-commerce'], ['store', 'payments']],
             ['WooCommerce', 'https://woocommerce.com', 'Open-source e-commerce for WordPress.', 'WooCommerce turns any WordPress site into a fully customisable online store with extensions for payments, shipping and subscriptions.', 'free', ['E-commerce'], ['open-source', 'wordpress']],
             ['BigCommerce', 'https://www.bigcommerce.com', 'Open SaaS e-commerce platform for growing brands.', 'BigCommerce powers B2C and B2B online stores with headless options, multi-storefront and built-in SEO.', 'paid', ['E-commerce'], ['store', 'enterprise']],
         ],
@@ -96,8 +97,8 @@ class PopularSaasSeeder extends Seeder
             ['Help Scout', 'https://www.helpscout.com', 'Shared inbox and help desk for human support.', 'Help Scout gives teams a shared inbox, knowledge base and live chat focused on personal, human customer support.', 'paid', ['Customer Support'], ['helpdesk', 'email']],
         ],
         'automation' => [
-            ['Zapier', 'https://zapier.com', 'Automate workflows across 7,000+ apps.', 'Zapier connects your apps with no-code automations (Zaps), AI agents, tables and interfaces to automate business processes.', 'freemium', ['Automation'], ['no-code', 'integrations']],
-            ['Make', 'https://www.make.com', 'Visual platform to design and automate workflows.', 'Make (formerly Integromat) builds complex multi-step automations visually, with routers, iterators and 2,000+ app integrations.', 'freemium', ['Automation'], ['no-code', 'integrations']],
+            ['Zapier', 'https://zapier.com', 'Automate workflows across your apps.', 'Zapier connects your apps with no-code automations (Zaps), AI agents, tables and interfaces to automate business processes.', 'freemium', ['Automation'], ['no-code', 'integrations']],
+            ['Make', 'https://www.make.com', 'Visual platform to design and automate workflows.', 'Make (formerly Integromat) builds complex multi-step automations visually, with routers, iterators and many app integrations.', 'freemium', ['Automation'], ['no-code', 'integrations']],
             ['n8n', 'https://n8n.io', 'Fair-code workflow automation for technical teams.', 'n8n is a workflow automation tool you can self-host or use in the cloud, mixing visual building with code and AI agents.', 'freemium', ['Automation', 'Developer Tools'], ['open-source', 'ai']],
         ],
         'analytics' => [
@@ -108,7 +109,7 @@ class PopularSaasSeeder extends Seeder
         ],
         'forms' => [
             ['Typeform', 'https://www.typeform.com', 'Conversational forms and surveys people enjoy.', 'Typeform builds engaging one-question-at-a-time forms, quizzes and surveys with logic, integrations and lead capture.', 'freemium', ['Forms & Surveys'], ['forms', 'surveys']],
-            ['Jotform', 'https://www.jotform.com', 'Online form builder with 10,000+ templates.', 'Jotform creates forms, surveys, PDFs and apps with payment collection, approvals and hundreds of integrations.', 'freemium', ['Forms & Surveys'], ['forms', 'templates']],
+            ['Jotform', 'https://www.jotform.com', 'Online form builder with ready-made templates.', 'Jotform creates forms, surveys, PDFs and apps with payment collection, approvals and hundreds of integrations.', 'freemium', ['Forms & Surveys'], ['forms', 'templates']],
             ['Tally', 'https://tally.so', 'The simplest free form builder.', 'Tally lets you create forms like writing a doc, with unlimited forms and responses on its generous free plan.', 'freemium', ['Forms & Surveys'], ['forms', 'free']],
             ['Google Forms', 'https://www.google.com/forms/about/', 'Free surveys and forms from Google.', 'Google Forms creates surveys and quizzes for free and stores responses directly in Google Sheets.', 'free', ['Forms & Surveys'], ['forms', 'free']],
         ],
@@ -119,10 +120,10 @@ class PopularSaasSeeder extends Seeder
             ['Render', 'https://render.com', 'Unified cloud to build and run apps and websites.', 'Render hosts web services, static sites, background workers, cron jobs and managed Postgres with automatic deploys from Git.', 'freemium', ['Cloud Hosting'], ['paas']],
         ],
         'hr' => [
-            ['Gusto', 'https://gusto.com', 'Payroll, benefits and HR for small businesses.', 'Gusto automates payroll, tax filings, benefits, onboarding and time tracking for small and medium-sized US businesses.', 'paid', ['HR & Payroll'], ['payroll', 'smb']],
-            ['Deel', 'https://www.deel.com', 'Global payroll and compliance for international teams.', 'Deel hires, pays and manages employees and contractors in 150+ countries with built-in compliance and EOR services.', 'paid', ['HR & Payroll'], ['payroll', 'remote']],
-            ['BambooHR', 'https://www.bamboohr.com', 'HR software for small and medium businesses.', 'BambooHR centralises employee records, hiring, onboarding, time off and performance management in one HR platform.', 'paid', ['HR & Payroll'], ['hris', 'smb']],
-            ['Rippling', 'https://www.rippling.com', 'Unified HR, IT and finance platform.', 'Rippling manages payroll, benefits, devices, apps and spend from one employee system of record.', 'paid', ['HR & Payroll'], ['payroll', 'it']],
+            ['Gusto', 'https://gusto.com', 'Payroll, benefits and HR for small businesses.', 'Gusto automates payroll, tax filings, benefits, onboarding and time tracking for small and medium-sized US businesses.', 'paid', ['HR Software'], ['payroll', 'smb']],
+            ['Deel', 'https://www.deel.com', 'Global payroll and compliance for international teams.', 'Deel hires, pays and manages employees and contractors in many countries with built-in compliance and EOR services.', 'paid', ['HR Software'], ['payroll', 'remote']],
+            ['BambooHR', 'https://www.bamboohr.com', 'HR software for small and medium businesses.', 'BambooHR centralises employee records, hiring, onboarding, time off and performance management in one HR platform.', 'paid', ['HR Software'], ['hris', 'smb']],
+            ['Rippling', 'https://www.rippling.com', 'Unified HR, IT and finance platform.', 'Rippling manages payroll, benefits, devices, apps and spend from one employee system of record.', 'paid', ['HR Software'], ['payroll', 'it']],
         ],
         'ai' => [
             ['ChatGPT', 'https://chatgpt.com', 'AI assistant by OpenAI for writing, coding and research.', 'ChatGPT is a conversational AI assistant that writes, summarises, codes, analyses files and searches the web.', 'freemium', ['AI Tools'], ['ai', 'chatbot', 'llm']],
@@ -152,9 +153,9 @@ class PopularSaasSeeder extends Seeder
         ],
         'invoicing' => [
             ['Bonsai', 'https://www.hellobonsai.com', 'All-in-one business management for freelancers and agencies.', 'Bonsai handles proposals, contracts, invoices, time tracking and client portals for freelancers and small service agencies.', 'paid', ['Invoicing'], ['freelancers', 'agencies']],
-            ['Chargebee', 'https://www.chargebee.com', 'Subscription billing and revenue management.', 'Chargebee automates recurring billing, invoicing, revenue recognition and retention for subscription businesses.', 'paid', ['Invoicing', 'Finance'], ['subscriptions', 'saas']],
+            ['Chargebee', 'https://www.chargebee.com', 'Subscription billing and revenue management.', 'Chargebee automates recurring billing, invoicing, revenue recognition and retention for subscription businesses.', 'paid', ['Invoicing', 'Accounting'], ['subscriptions', 'saas']],
             ['Paddle', 'https://www.paddle.com', 'Merchant of record for software companies.', 'Paddle handles payments, subscriptions, global sales tax and invoicing as a merchant of record for SaaS and software sellers.', 'paid', ['Invoicing', 'E-commerce'], ['payments', 'saas']],
-            ['Sage Accounting', 'https://www.sage.com', 'Accounting and invoicing software for small businesses.', 'Sage Accounting manages invoices, cash flow, VAT and bank reconciliation for small businesses and their accountants.', 'paid', ['Finance', 'Invoicing'], ['accounting', 'smb']],
+            ['Sage Accounting', 'https://www.sage.com', 'Accounting and invoicing software for small businesses.', 'Sage Accounting manages invoices, cash flow, VAT and bank reconciliation for small businesses and their accountants.', 'paid', ['Accounting', 'Invoicing'], ['accounting', 'smb']],
         ],
         'project-management' => [
             ['Basecamp', 'https://basecamp.com', 'Project management and team communication in one calm place.', 'Basecamp organises projects with to-dos, message boards, schedules, docs and group chat, at a flat price for unlimited users.', 'paid', ['Project Management'], ['collaboration', 'remote']],
@@ -166,7 +167,7 @@ class PopularSaasSeeder extends Seeder
         ],
         'productivity' => [
             ['Todoist', 'https://todoist.com', 'To-do list and task manager to organise work and life.', 'Todoist captures and organises tasks with projects, labels, natural-language due dates and shared team workspaces.', 'freemium', ['Productivity'], ['tasks', 'personal']],
-            ['Craft', 'https://www.craft.do', 'Beautiful docs and notes for thinking and sharing.', 'Craft is a fast document and notes app with nested pages, rich blocks and polished sharing across Apple devices and the web.', 'freemium', ['Productivity'], ['notes', 'docs']],
+            ['Craft', 'https://www.craft.do', 'Docs and notes for thinking and sharing.', 'Craft is a fast document and notes app with nested pages, rich blocks and polished sharing across Apple devices and the web.', 'freemium', ['Productivity'], ['notes', 'docs']],
             ['TickTick', 'https://ticktick.com', 'To-do list, calendar and habit tracker.', 'TickTick combines tasks, calendar views, a Pomodoro timer and habit tracking in one cross-platform productivity app.', 'freemium', ['Productivity'], ['tasks', 'personal']],
         ],
         'communication' => [
@@ -180,7 +181,7 @@ class PopularSaasSeeder extends Seeder
             ['Lucidchart', 'https://www.lucidchart.com', 'Intelligent diagramming for teams.', 'Lucidchart creates flowcharts, org charts, network and UML diagrams collaboratively in the browser.', 'freemium', ['Design'], ['diagrams']],
             ['Whimsical', 'https://whimsical.com', 'Flowcharts, wireframes, mind maps and docs in one place.', 'Whimsical is a fast visual workspace for flowcharts, wireframes, mind maps and docs, with AI-assisted generation.', 'freemium', ['Design'], ['diagrams', 'wireframes']],
             ['Adobe Express', 'https://www.adobe.com/express/', 'Quick and easy content creation from Adobe.', 'Adobe Express creates social graphics, flyers, videos and logos from templates, with Adobe Firefly generative AI built in.', 'freemium', ['Design'], ['graphics', 'templates']],
-            ['Pitch', 'https://pitch.com', 'Collaborative presentation software.', 'Pitch lets teams create, collaborate on and share beautiful presentations with templates, analytics and AI generation.', 'freemium', ['Design', 'Productivity'], ['presentations']],
+            ['Pitch', 'https://pitch.com', 'Collaborative presentation software.', 'Pitch lets teams create, collaborate on and share presentations with templates, analytics and AI generation.', 'freemium', ['Design', 'Productivity'], ['presentations']],
         ],
         'website-builders' => [
             ['Carrd', 'https://carrd.co', 'Simple, free, fully responsive one-page sites.', 'Carrd builds one-page websites, landing pages and portfolios quickly, with an affordable Pro plan for custom domains and forms.', 'freemium', ['Website Builders'], ['landing-pages', 'no-code']],
@@ -188,7 +189,7 @@ class PopularSaasSeeder extends Seeder
             ['Duda', 'https://www.duda.co', 'Website builder for agencies and SaaS platforms.', 'Duda is a white-label website builder that agencies and SaaS platforms use to build and manage client websites at scale.', 'paid', ['Website Builders'], ['agencies', 'white-label']],
         ],
         'e-commerce' => [
-            ['Stripe', 'https://stripe.com', 'Financial infrastructure for the internet.', 'Stripe offers online payments, checkout, billing, Connect for marketplaces and financial APIs used by millions of businesses.', 'paid', ['E-commerce', 'Finance'], ['payments', 'api']],
+            ['Stripe', 'https://stripe.com', 'Financial infrastructure for the internet.', 'Stripe offers online payments, checkout, billing, Connect for marketplaces and financial APIs.', 'paid', ['E-commerce', 'Accounting'], ['payments', 'api']],
             ['Gumroad', 'https://gumroad.com', 'Sell digital products directly to your audience.', 'Gumroad lets creators sell ebooks, courses, memberships and software with simple checkout and built-in audience tools.', 'paid', ['E-commerce'], ['creators', 'digital-products']],
             ['Lemon Squeezy', 'https://www.lemonsqueezy.com', 'Payments, tax and subscriptions for software companies.', 'Lemon Squeezy is a merchant of record for selling software and digital products, handling global tax, subscriptions and licence keys.', 'paid', ['E-commerce', 'Invoicing'], ['payments', 'saas']],
             ['Ecwid', 'https://www.ecwid.com', 'Add an online store to any website.', 'Ecwid by Lightspeed embeds a full online store into an existing website, social profile or marketplace.', 'freemium', ['E-commerce'], ['online-store', 'smb']],
@@ -211,7 +212,7 @@ class PopularSaasSeeder extends Seeder
         ],
         'automation' => [
             ['IFTTT', 'https://ifttt.com', 'Connect your apps and devices with simple automations.', 'IFTTT links web services and smart devices with easy if-this-then-that applets for personal and small business automation.', 'freemium', ['Automation'], ['no-code', 'smart-home']],
-            ['Pipedream', 'https://pipedream.com', 'Connect APIs, AI and databases with code-level control.', 'Pipedream is a developer-friendly automation platform to build workflows with Node.js or Python steps and 2,000+ integrated apps.', 'freemium', ['Automation', 'Developer Tools'], ['api', 'developers']],
+            ['Pipedream', 'https://pipedream.com', 'Connect APIs, AI and databases with code-level control.', 'Pipedream is a developer-friendly automation platform to build workflows with Node.js or Python steps and many integrated apps.', 'freemium', ['Automation', 'Developer Tools'], ['api', 'developers']],
             ['Microsoft Power Automate', 'https://www.microsoft.com/power-platform/products/power-automate', 'Automate workflows and processes across Microsoft 365.', 'Power Automate builds cloud flows, desktop RPA and AI-assisted automations across Microsoft 365 and hundreds of connectors.', 'paid', ['Automation'], ['enterprise', 'rpa']],
             ['Activepieces', 'https://www.activepieces.com', 'Open-source, AI-first automation.', 'Activepieces is an open-source Zapier alternative with a no-code builder, AI pieces and self-hosting support.', 'freemium', ['Automation'], ['open-source', 'no-code']],
         ],
@@ -239,11 +240,11 @@ class PopularSaasSeeder extends Seeder
             ['Hetzner Cloud', 'https://www.hetzner.com/cloud', 'Affordable cloud servers in Europe and the US.', 'Hetzner Cloud offers low-cost virtual servers, load balancers, volumes and networks with hourly billing.', 'paid', ['Cloud Hosting'], ['vps', 'budget']],
         ],
         'hr' => [
-            ['Workday', 'https://www.workday.com', 'Enterprise HR and finance management.', 'Workday provides cloud applications for human capital management, payroll, planning and financials at enterprise scale.', 'paid', ['HR & Payroll'], ['enterprise']],
-            ['Remote', 'https://remote.com', 'Global HR, payroll and employer of record.', 'Remote helps companies hire, pay and manage international employees and contractors compliantly through its own entities.', 'freemium', ['HR & Payroll'], ['global', 'eor']],
-            ['Personio', 'https://www.personio.com', 'All-in-one HR software for small and medium companies.', 'Personio covers recruiting, HR admin, absence management, performance and payroll preparation for European SMEs.', 'paid', ['HR & Payroll'], ['smb', 'europe']],
-            ['Greenhouse', 'https://www.greenhouse.com', 'Hiring software for structured recruiting.', 'Greenhouse is an applicant tracking system with structured interviews, scorecards and onboarding for growing companies.', 'paid', ['HR & Payroll'], ['recruiting', 'ats']],
-            ['ADP', 'https://www.adp.com', 'Payroll, HR and tax services.', 'ADP provides payroll processing, HR, benefits administration and tax compliance for businesses of all sizes.', 'paid', ['HR & Payroll'], ['payroll', 'enterprise']],
+            ['Workday', 'https://www.workday.com', 'Enterprise HR and finance management.', 'Workday provides cloud applications for human capital management, payroll, planning and financials at enterprise scale.', 'paid', ['HR Software'], ['enterprise']],
+            ['Remote', 'https://remote.com', 'Global HR, payroll and employer of record.', 'Remote helps companies hire, pay and manage international employees and contractors compliantly through its own entities.', 'freemium', ['HR Software'], ['global', 'eor']],
+            ['Personio', 'https://www.personio.com', 'All-in-one HR software for small and medium companies.', 'Personio covers recruiting, HR admin, absence management, performance and payroll preparation for European SMEs.', 'paid', ['HR Software'], ['smb', 'europe']],
+            ['Greenhouse', 'https://www.greenhouse.com', 'Hiring software for structured recruiting.', 'Greenhouse is an applicant tracking system with structured interviews, scorecards and onboarding for growing companies.', 'paid', ['HR Software'], ['recruiting', 'ats']],
+            ['ADP', 'https://www.adp.com', 'Payroll, HR and tax services.', 'ADP provides payroll processing, HR, benefits administration and tax compliance for businesses of all sizes.', 'paid', ['HR Software'], ['payroll', 'enterprise']],
         ],
         'ai' => [
             ['Microsoft Copilot', 'https://copilot.microsoft.com', 'Your everyday AI companion from Microsoft.', 'Microsoft Copilot is an AI assistant for chat, search, writing and image creation, also built into Windows and Microsoft 365.', 'freemium', ['AI Tools'], ['assistant', 'chatbot']],
@@ -257,13 +258,13 @@ class PopularSaasSeeder extends Seeder
             ['Copy.ai', 'https://www.copy.ai', 'AI-powered go-to-market platform.', 'Copy.ai automates sales and marketing content and workflows with AI agents, templates and brand voice.', 'freemium', ['AI Tools', 'Marketing'], ['writing', 'copywriting']],
             ['Writesonic', 'https://writesonic.com', 'AI writer and SEO content platform.', 'Writesonic generates SEO-optimised articles, ads and product descriptions and tracks brand visibility in AI search.', 'freemium', ['AI Tools', 'Marketing'], ['writing', 'seo']],
             ['QuillBot', 'https://quillbot.com', 'AI paraphrasing and writing tools.', 'QuillBot offers a paraphraser, grammar checker, summariser, translator and AI detector for students and professionals.', 'freemium', ['AI Tools'], ['writing', 'paraphrasing']],
-            ['DeepL', 'https://www.deepl.com', 'Accurate AI translation and writing.', 'DeepL translates text and documents across 30+ languages and polishes writing with DeepL Write, with an API for developers.', 'freemium', ['AI Tools'], ['translation', 'writing']],
+            ['DeepL', 'https://www.deepl.com', 'Accurate AI translation and writing.', 'DeepL translates text and documents across many languages and polishes writing with DeepL Write, with an API for developers.', 'freemium', ['AI Tools'], ['translation', 'writing']],
         ],
         'ai-media' => [
             ['Midjourney', 'https://www.midjourney.com', 'AI image generation for imaginative visuals.', 'Midjourney turns text prompts into high-quality, stylised images and is used widely by designers and artists.', 'paid', ['AI Tools', 'Design'], ['image-generation']],
             ['Runway', 'https://runwayml.com', 'AI video generation and editing.', 'Runway creates and edits video with generative AI models, text-to-video, image-to-video and creative tools.', 'freemium', ['AI Tools', 'Design'], ['video-generation']],
             ['ElevenLabs', 'https://elevenlabs.io', 'Realistic AI voice generation.', 'ElevenLabs generates lifelike speech, voice clones, dubbing and sound effects in many languages, with an API.', 'freemium', ['AI Tools'], ['voice', 'text-to-speech']],
-            ['Synthesia', 'https://www.synthesia.io', 'AI video generator with digital avatars.', 'Synthesia turns scripts into studio-quality videos with AI avatars and voices in 140+ languages for training and marketing.', 'paid', ['AI Tools'], ['video-generation', 'avatars']],
+            ['Synthesia', 'https://www.synthesia.io', 'AI video generator with digital avatars.', 'Synthesia turns scripts into studio-quality videos with AI avatars and voices in many languages for training and marketing.', 'paid', ['AI Tools'], ['video-generation', 'avatars']],
             ['Leonardo.Ai', 'https://leonardo.ai', 'AI image and video generation for creators.', 'Leonardo.Ai generates images, videos and game assets with fine-tuned models, real-time canvas and editing tools.', 'freemium', ['AI Tools', 'Design'], ['image-generation']],
             ['HeyGen', 'https://www.heygen.com', 'AI video creation with avatars and translation.', 'HeyGen creates spokesperson videos with AI avatars and translates videos with voice cloning and lip sync.', 'freemium', ['AI Tools'], ['video-generation', 'avatars']],
             ['Descript', 'https://www.descript.com', 'Edit video and podcasts by editing text.', 'Descript transcribes media and lets you edit audio and video like a document, with AI voice, filler-word removal and screen recording.', 'freemium', ['AI Tools'], ['video-editing', 'podcasts']],
@@ -317,7 +318,7 @@ class PopularSaasSeeder extends Seeder
             ['Supabase', 'https://supabase.com', 'The open-source Postgres development platform.', 'Supabase provides a Postgres database, authentication, storage, realtime and edge functions as a Firebase alternative.', 'freemium', ['Developer Tools', 'Cloud Hosting'], ['database', 'postgres', 'open-source']],
             ['Firebase', 'https://firebase.google.com', 'Google\'s app development platform.', 'Firebase offers Firestore, authentication, hosting, cloud functions and analytics to build and run mobile and web apps.', 'freemium', ['Developer Tools', 'Cloud Hosting'], ['database', 'backend']],
             ['MongoDB Atlas', 'https://www.mongodb.com/atlas', 'Multi-cloud document database service.', 'MongoDB Atlas runs managed MongoDB clusters on AWS, Azure and Google Cloud with search and vector search built in.', 'freemium', ['Developer Tools', 'Cloud Hosting'], ['database', 'nosql']],
-            ['PlanetScale', 'https://planetscale.com', 'The world\'s fastest relational database platform.', 'PlanetScale runs managed, horizontally scalable MySQL (Vitess) and Postgres with branching and non-blocking schema changes.', 'paid', ['Developer Tools', 'Cloud Hosting'], ['database', 'mysql']],
+            ['PlanetScale', 'https://planetscale.com', 'Managed MySQL and Postgres platform.', 'PlanetScale runs managed, horizontally scalable MySQL (Vitess) and Postgres with branching and non-blocking schema changes.', 'paid', ['Developer Tools', 'Cloud Hosting'], ['database', 'mysql']],
             ['Neon', 'https://neon.com', 'Serverless Postgres.', 'Neon is serverless Postgres with autoscaling, scale-to-zero and instant database branching for development workflows.', 'freemium', ['Developer Tools', 'Cloud Hosting'], ['database', 'postgres', 'serverless']],
         ],
         'seo' => [
@@ -371,9 +372,9 @@ class PopularSaasSeeder extends Seeder
             ['Wistia', 'https://wistia.com', 'Video marketing platform for businesses.', 'Wistia hosts marketing videos with a customisable player, lead capture, webinars and detailed engagement analytics.', 'freemium', ['Marketing'], ['video', 'hosting']],
         ],
         'expenses' => [
-            ['Expensify', 'https://www.expensify.com', 'Expense management and corporate cards.', 'Expensify scans receipts, automates expense reports, reimbursements and corporate card reconciliation.', 'freemium', ['Finance'], ['expenses']],
-            ['Ramp', 'https://ramp.com', 'Corporate cards and spend management.', 'Ramp combines corporate cards, expense management, bill pay and accounting automation to help companies save.', 'free', ['Finance'], ['expenses', 'corporate-cards']],
-            ['Brex', 'https://www.brex.com', 'Spend management and corporate cards.', 'Brex offers global corporate cards, expense management, travel and business banking for startups and enterprises.', 'freemium', ['Finance'], ['expenses', 'corporate-cards']],
+            ['Expensify', 'https://www.expensify.com', 'Expense management and corporate cards.', 'Expensify scans receipts, automates expense reports, reimbursements and corporate card reconciliation.', 'freemium', ['Accounting'], ['expenses']],
+            ['Ramp', 'https://ramp.com', 'Corporate cards and spend management.', 'Ramp combines corporate cards, expense management, bill pay and accounting automation to help companies save.', 'free', ['Accounting'], ['expenses', 'corporate-cards']],
+            ['Brex', 'https://www.brex.com', 'Spend management and corporate cards.', 'Brex offers global corporate cards, expense management, travel and business banking for startups and enterprises.', 'freemium', ['Accounting'], ['expenses', 'corporate-cards']],
         ],
         'courses' => [
             ['Teachable', 'https://teachable.com', 'Create and sell online courses.', 'Teachable lets creators build and sell online courses, coaching and digital downloads with built-in payments.', 'freemium', ['E-commerce'], ['courses', 'creators']],
@@ -407,6 +408,16 @@ class PopularSaasSeeder extends Seeder
         foreach (self::CATALOG_EXTENDED as $group => $rows) {
             $catalog[$group] = array_merge($catalog[$group] ?? [], $rows);
         }
+        foreach (MorePopularSaas::CATALOG as $group => $rows) {
+            $catalog[$group] = array_merge($catalog[$group] ?? [], $rows);
+        }
+
+        foreach ($catalog as $group => $rows) {
+            foreach ($rows as $i => $row) {
+                $first = array_filter([MorePopularSaas::PRODUCT_CATEGORIES[$row[0]] ?? null, MorePopularSaas::GROUP_CATEGORIES[$group] ?? null]);
+                $catalog[$group][$i][5] = array_values(array_unique([...$first, ...$row[5]]));
+            }
+        }
 
         return $catalog;
     }
@@ -422,14 +433,26 @@ class PopularSaasSeeder extends Seeder
 
     public function run(): void
     {
-        $this->call(CategorySeeder::class);
+        // Write everything first and index once: a search engine that is down must not fail a deploy.
+        Product::withoutSyncingToSearch(fn () => $this->load());
+
+        try {
+            Product::query()->whereIn('slug', self::slugs())->searchable();
+        } catch (\Throwable $e) {
+            Log::warning('Popular SaaS seed: search indexing skipped; run `php artisan scout:import "App\Domain\Catalog\Models\Product"`.', ['error' => $e->getMessage()]);
+        }
+    }
+
+    private function load(): void
+    {
+        (new CategorySeeder)->run();
 
         $categoryIds = Category::query()->pluck('id', 'name');
 
         foreach (self::catalog() as $group) {
             $ids = [];
             foreach ($group as [$name, $url, $tagline, $description, $pricing, $categories, $tags]) {
-                $product = $this->upsert($name, $url, $tagline, $description, $pricing, $categories, $tags, $categoryIds->all(), $group);
+                $product = $this->upsert($name, $url, $tagline, $description, $pricing, $categories, $tags, $categoryIds->all());
                 if ($product !== null) {
                     $ids[] = $product->id;
                 }
@@ -442,9 +465,8 @@ class PopularSaasSeeder extends Seeder
      * @param  list<string>  $categories
      * @param  list<string>  $tags
      * @param  array<string, int>  $categoryIds
-     * @param  list<array>  $group
      */
-    private function upsert(string $name, string $url, string $tagline, string $description, string $pricing, array $categories, array $tags, array $categoryIds, array $group): ?Product
+    private function upsert(string $name, string $url, string $tagline, string $description, string $pricing, array $categories, array $tags, array $categoryIds): ?Product
     {
         $slug = Str::slug($name);
         $host = strtolower((string) preg_replace('/^www\./', '', (string) parse_url($url, PHP_URL_HOST)));
@@ -462,13 +484,7 @@ class PopularSaasSeeder extends Seeder
             return $sameUrl;
         }
 
-        // Alternatives: the other products of the same group (max 3, ListingSchema allows 3).
-        $alternatives = array_values(array_slice(array_filter(
-            array_map(fn (array $row) => $row[0], $group),
-            fn (string $n) => $n !== $name,
-        ), 0, 3));
-
-        $product = DB::transaction(function () use ($name, $slug, $url, $tagline, $description, $pricing, $categories, $tags, $categoryIds, $alternatives) {
+        $product = DB::transaction(function () use ($name, $slug, $url, $tagline, $description, $pricing, $categories, $tags, $categoryIds) {
             $product = Product::query()->create([
                 'name' => $name,
                 'slug' => $slug,
@@ -479,9 +495,7 @@ class PopularSaasSeeder extends Seeder
                 'status' => ProductStatus::Published,
                 'pricing_model' => $pricing,
                 'product_type' => in_array('AI Tools', $categories, true) ? 'ai_tool' : 'saas',
-                'alternatives_to' => $alternatives,
                 'published_at' => now(),
-                'last_verified_at' => now(),
             ]);
 
             ProductLink::query()->create([
@@ -518,25 +532,25 @@ class PopularSaasSeeder extends Seeder
     {
         $now = now();
         $ids = array_values(array_unique($ids));
+        // Append after the alternatives a product already has, so a re-run keeps earlier positions.
+        $existing = DB::table('product_alternatives')->whereIn('product_id', $ids)->get(['product_id', 'alternative_product_id', 'position'])->groupBy('product_id');
+        $rows = [];
         foreach ($ids as $productId) {
-            // Append after the alternatives the product already has, so a re-run keeps earlier positions.
-            $position = (int) DB::table('product_alternatives')->where('product_id', $productId)->max('position') + 1;
-            if (! DB::table('product_alternatives')->where('product_id', $productId)->exists()) {
-                $position = 0;
-            }
-            foreach ($ids as $altId) {
-                if ($altId === $productId) {
-                    continue;
-                }
-                DB::table('product_alternatives')->insertOrIgnore([
+            $mine = $existing->get($productId, collect());
+            $position = $mine->isEmpty() ? 0 : (int) $mine->max('position') + 1;
+            foreach (array_diff($ids, [$productId], $mine->pluck('alternative_product_id')->all()) as $altId) {
+                $rows[] = [
                     'product_id' => $productId,
                     'alternative_product_id' => $altId,
                     'position' => $position++,
                     'curated_by' => null,
                     'created_at' => $now,
                     'updated_at' => $now,
-                ]);
+                ];
             }
+        }
+        foreach (array_chunk($rows, 500) as $chunk) {
+            DB::table('product_alternatives')->insertOrIgnore($chunk);
         }
     }
 }

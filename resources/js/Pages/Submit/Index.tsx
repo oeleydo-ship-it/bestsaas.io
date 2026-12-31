@@ -140,9 +140,9 @@ export default function SubmitIndex({ mode, duplicate, example }: { mode: Mode; 
 
     return (
         <PublicLayout>
-            <Head title="Submit your product" />
+            <Head title="Submit your software" />
             <div className="mx-auto max-w-2xl px-4 py-16">
-                <h1 className="text-3xl font-semibold tracking-tight">Submit your product</h1>
+                <h1 className="text-3xl font-semibold tracking-tight">Submit your software</h1>
                 <p className="mt-2 text-muted-foreground">Paste your website address and we will analyze it and prepare a listing draft for you to review.</p>
 
                 {mode === 'unverified' && (

@@ -145,6 +145,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Category::class, CategoryPolicy::class);
         Gate::policy(Tag::class, TagPolicy::class);
         Gate::policy(Submission::class, SubmissionPolicy::class);
+        Gate::policy(\App\Domain\Owner\Models\ProductEditRequest::class, \App\Policies\ProductEditRequestPolicy::class);
         Gate::policy(\App\Domain\Community\Models\Review::class, \App\Domain\Community\Policies\ReviewPolicy::class);
         Gate::policy(\App\Domain\Launch\Models\Launch::class, \App\Domain\Launch\Policies\LaunchPolicy::class);
         Gate::policy(\App\Domain\Discovery\Models\ProductCollection::class, \App\Domain\Discovery\Policies\CollectionPolicy::class);
@@ -213,6 +214,12 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('submission-upload', fn (Request $r) => Limit::perHour(30)->by('submission-upload:'.($r->user()?->getAuthIdentifier() ?? $r->ip())));
         RateLimiter::for('submission-review', fn (Request $r) => Limit::perMinute(30)->by('submission-review:'.($r->user()?->getAuthIdentifier() ?? $r->ip())));
         RateLimiter::for('analyze-guest', fn (Request $r) => Limit::perHour(3)->by('analyze:'.$r->ip()));
+
+        \Illuminate\Support\Facades\Event::listen(function (\Illuminate\Auth\Events\Login $event) {
+            if (request()->hasSession()) {
+                app(\App\Domain\Discovery\Services\Shortlist::class)->moveToAccount($event->user, request()->session());
+            }
+        });
 
         // Super Admin passes every gate; other users are authorised by the
         // permissions attached to their roles. Returning null defers to policies.

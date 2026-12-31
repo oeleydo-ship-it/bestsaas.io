@@ -17,7 +17,7 @@ return new class extends Migration
             return;
         }
 
-        $siteName = 'NewMicroSaaS';
+        $siteName = (string) config('app.name');
         try {
             $raw = DB::table('platform_settings')->where('key', 'app_name')->value('value');
             $decoded = is_string($raw) ? json_decode($raw, true) : null;
@@ -72,13 +72,27 @@ return new class extends Migration
             'about' => [
                 "About {$site}",
                 'Company',
-                "{$site} is a curated discovery, launch and comparison platform for AI and SaaS products.",
+                "How {$site} lists software, where its facts come from, and how paid placements are labelled.",
                 <<<MD
-{$site} is a curated discovery, launch, and comparison platform for AI and SaaS products. Every listing is extracted securely, reviewed by moderators, and ranked transparently using community votes and Bayesian-weighted ratings.
+{$site} helps businesses discover, compare and choose software.
 
-Makers can verify domain ownership to respond to community reviews, schedule daily launches, publish product updates, and view privacy-preserving product analytics without third-party tracking scripts.
+## Facts
 
-[Browse products](/products) · [Submit a product](/submit)
+A fact such as a price or a supported platform shows its source and the date it was checked. When we have not confirmed something, the page says it is not known.
+
+## Opinions
+
+Views from our editors and reviews from users are labelled as such and kept apart from facts.
+
+## Paid placements
+
+A paid placement always carries the label "Sponsored" and sits in its own section. It does not change search results or comparisons.
+
+## Corrections
+
+Vendors can claim their listing to suggest changes. Anyone can report a mistake through the [contact page](/contact).
+
+[Browse software](/software) · [Submit software](/submit)
 MD,
             ],
             'privacy' => [
@@ -90,19 +104,19 @@ We collect only the information required to operate your account, verify product
 
 Product page views and outbound clicks are measured using daily-rotating cryptographic hashes — raw IP addresses and personal identifiers are never stored in analytics tables, and raw events are pruned automatically according to the platform retention policy.
 
-You may set your profile to private at any time in Dashboard Settings, manage notification emails per category, or delete your account permanently (which anonymizes your published reviews and removes your profile, bookmarks, votes, and notifications).
+You may set your profile to private at any time in Dashboard Settings, manage notification emails per category, or delete your account permanently (which anonymizes your published reviews and removes your profile, shortlist, and notifications).
 MD,
             ],
             'terms' => [
                 'Terms of Service',
                 'Legal',
-                "The rules for submitting, reviewing and voting on {$site}.",
+                "The rules for submitting and reviewing software on {$site}.",
                 <<<MD
-By submitting products, posting reviews, voting, or participating in launches on {$site}, you agree to provide accurate information and respect community guidelines.
+By submitting products or posting reviews on {$site}, you agree to provide accurate information and respect community guidelines.
 
-Product owners may not review their own products or manipulate rankings via automated or coordinated voting. Flagged votes may be excluded from daily launch rankings and trending scores.
+Product owners may not review their own products, and nobody may post automated or coordinated reviews.
 
-Moderators reserve the right to reject submissions, hide abusive reviews or comments, and enforce listing accuracy. Sponsored placements are always clearly labeled and kept separate from organic rankings.
+Moderators reserve the right to reject submissions, hide abusive reviews, and enforce listing accuracy. Sponsored placements are always clearly labeled and kept separate from other listings.
 MD,
             ],
         ];

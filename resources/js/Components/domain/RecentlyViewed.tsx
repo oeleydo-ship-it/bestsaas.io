@@ -53,7 +53,7 @@ export function RecentlyViewed({
                 {items.map((item) => (
                     <li key={item.slug} className="w-56 shrink-0">
                         <Link
-                            href={`/products/${item.slug}`}
+                            href={`/software/${item.slug}`}
                             className="flex h-full items-center gap-3 rounded-lg border border-border bg-surface p-3 transition-colors hover:border-primary/40 hover:bg-muted/40"
                         >
                             {item.logo_url ? (

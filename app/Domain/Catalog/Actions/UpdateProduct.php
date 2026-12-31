@@ -33,7 +33,7 @@ class UpdateProduct
             $this->syncRelations($locked, $data);
 
             if ($locked->slug !== $oldSlug) {
-                Redirect::point('/products/'.$oldSlug, '/products/'.$locked->slug);
+                Redirect::point('/software/'.$oldSlug, '/software/'.$locked->slug);
             }
 
             AuditLog::record($actor, 'product.updated', $locked, ['changed' => $changed, 'slug_before' => $oldSlug, 'slug_after' => $locked->slug]);

@@ -854,7 +854,7 @@ class ForumController extends Controller
         }
         $hubs[] = ['label' => 'Community forum', 'href' => '/forum'];
         if ($post->product) {
-            $hubs[] = ['label' => $post->product->name, 'href' => '/products/'.$post->product->slug];
+            $hubs[] = ['label' => $post->product->name, 'href' => '/software/'.$post->product->slug];
             if ($category = $post->product->categories->first()) {
                 $hubs[] = ['label' => "Best {$category->name} software", 'href' => '/categories/'.$category->slug];
             }

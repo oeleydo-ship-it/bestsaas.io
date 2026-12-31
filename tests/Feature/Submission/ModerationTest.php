@@ -137,13 +137,13 @@ test('approving publishes the product everywhere, notifies once, and audits', fu
 test('an approved product is visible on the homepage and in the directory', function () {
     $s = submittedListing(null, ['name' => 'Visible Thing']);
 
-    $this->get('/products')->assertInertia(fn (Assert $p) => $p->where('products.total', 0));
+    $this->get('/software')->assertInertia(fn (Assert $p) => $p->where('products.total', 0));
     $this->actingAs(roleUser('moderator'))->post("/admin/submissions/{$s->id}/approve")->assertRedirect();
     auth()->logout();
 
-    $this->get('/products')->assertOk()->assertInertia(fn (Assert $p) => $p->where('products.total', 1)->where('products.data.0.name', 'Visible Thing'));
+    $this->get('/software')->assertOk()->assertInertia(fn (Assert $p) => $p->where('products.total', 1)->where('products.data.0.name', 'Visible Thing'));
     $this->get('/')->assertOk()->assertInertia(fn (Assert $p) => $p->where('feed.recent.0.name', 'Visible Thing'));
-    $this->get('/products/'.Product::sole()->slug)->assertOk();
+    $this->get('/software/'.Product::sole()->slug)->assertOk();
 });
 
 test('approving twice in a row is a no-op the second time: no second notification, audit row or index call', function () {
@@ -328,13 +328,13 @@ test('the database and mail notifications are queued, user-safe and link to the 
     $this->actingAs($mod)->post("/admin/submissions/{$s->id}/approve")->assertRedirect();
 
     $db = $owner->notifications()->sole();
-    expect($db->data['kind'])->toBe('product_approved')->and($db->data['url'])->toBe('/products/'.Product::sole()->slug)
+    expect($db->data['kind'])->toBe('product_approved')->and($db->data['url'])->toBe('/software/'.Product::sole()->slug)
         ->and($db->data['message'])->not->toContain('](');
 
     $notification = new ProductApproved(1, 'Evil [click](http://evil.test) <b>Co</b>', 'x');
     expect($notification)->toBeInstanceOf(\Illuminate\Contracts\Queue\ShouldQueue::class)->and($notification->via($owner))->toBe(['mail', 'database']);
     $mail = $notification->toMail($owner);
-    expect(implode(' ', $mail->introLines))->not->toContain('](')->and(implode(' ', $mail->introLines))->not->toContain('<b>')->and($mail->actionUrl)->toBe(url('/products/x'));
+    expect(implode(' ', $mail->introLines))->not->toContain('](')->and(implode(' ', $mail->introLines))->not->toContain('<b>')->and($mail->actionUrl)->toBe(url('/software/x'));
 });
 
 test('the rejection notification carries the moderator reason and links to the dashboard', function () {

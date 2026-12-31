@@ -6,6 +6,7 @@ use App\Domain\Catalog\Enums\PricingModel;
 use App\Domain\Catalog\Enums\ProductType;
 use App\Domain\Catalog\Services\HomeFeed;
 use App\Domain\Catalog\Support\FounderBadges;
+use App\Domain\Catalog\Support\Needs;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
 
@@ -13,13 +14,13 @@ class ProductDirectoryQuery
 {
     public const PER_PAGE = 24;
 
-    public const SORTS = ['recent', 'popular', 'rated', 'trending', 'updated'];
+    public const SORTS = ['recent', 'updated', 'name', 'popular', 'rated', 'trending'];
 
     /**
      * Strip a raw request filter array down to the supported, validated values.
      * Unknown/invalid values are dropped (so they fall back to the defaults).
      *
-     * @return array{q?: string, category?: string, tag?: string, pricing?: string, min_rating?: int, type?: string}
+     * @return array{q?: string, category?: string, tag?: string, pricing?: string, min_rating?: int, type?: string, free?: int, needs?: list<string>}
      */
     public static function normalizeFilters(array $filters): array
     {
@@ -42,6 +43,14 @@ class ProductDirectoryQuery
         }
         if (is_string($filters['badge'] ?? null) && in_array($filters['badge'], FounderBadges::keys(), true)) {
             $out['badge'] = $filters['badge'];
+        }
+        if (in_array($filters['free'] ?? null, ['1', 1, true], true)) {
+            $out['free'] = 1;
+        }
+        // Sorted, so the same choice always has the same address.
+        $needs = array_values(array_intersect(array_keys(Needs::labels()), array_filter((array) ($filters['needs'] ?? []), 'is_string')));
+        if ($needs !== []) {
+            $out['needs'] = $needs;
         }
         $rating = $filters['min_rating'] ?? null;
         if ((is_string($rating) || is_int($rating)) && preg_match('/^[1-5]$/', (string) $rating)) {
@@ -74,6 +83,14 @@ class ProductDirectoryQuery
             ->when($filters['category'] ?? null, fn (Builder $q, string $slug) => $q->whereHas('categories', fn ($c) => $c->where('categories.slug', $slug)))
             ->when($filters['tag'] ?? null, fn (Builder $q, string $slug) => $q->whereHas('tags', fn ($t) => $t->where('tags.slug', $slug)))
             ->when($filters['pricing'] ?? null, fn (Builder $q, string $v) => $q->where('pricing_model', $v))
+            ->when($filters['free'] ?? null, fn (Builder $q) => $q->where(fn (Builder $w) => $w
+                ->whereIn('pricing_model', [PricingModel::Free->value, PricingModel::Freemium->value])
+                ->orWhereHas('pricingRules', fn ($r) => $r->where('kind', 'free'))))
+            ->when($filters['needs'] ?? [], function (Builder $q, array $needs) {
+                foreach ($needs as $need) {
+                    $q->whereHas('facts', fn ($f) => $f->where('key', $need)->where('supported', true));
+                }
+            })
             ->when($filters['type'] ?? null, fn (Builder $q, string $v) => $q->where('product_type', $v))
             ->when($filters['badge'] ?? null, fn (Builder $q, string $v) => $q->whereJsonContains('status_badges', $v))
             ->when($filters['min_rating'] ?? null, fn (Builder $q, int $v) => $q->where('rating_avg', '>=', $v));
@@ -82,6 +99,7 @@ class ProductDirectoryQuery
             'popular' => HomeFeed::rankedOrder($query),
             'rated' => HomeFeed::topRatedOrder($query),
             'trending' => HomeFeed::trendingOrder($query),
+            'name' => $query->orderByRaw('lower(name)')->orderBy('id'),
             'updated' => $query->orderByRaw('COALESCE(last_activity_at, published_at, created_at) desc')->orderByDesc('id'),
             default => $query->orderByRaw('published_at desc nulls last')->orderByDesc('id'),
         };

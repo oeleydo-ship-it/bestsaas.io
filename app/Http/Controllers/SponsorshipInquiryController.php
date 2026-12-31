@@ -21,14 +21,14 @@ class SponsorshipInquiryController extends Controller
 
     public function create(): Response
     {
-        $siteName = trim((string) app(Settings::class)->get('app_name', config('app.name', 'NewMicroSaaS'))) ?: 'NewMicroSaaS';
+        $siteName = trim((string) app(Settings::class)->get('app_name', config('app.name', 'BestSaaS'))) ?: 'BestSaaS';
 
         return Inertia::render('Newsletter/Sponsor', [
             'siteName' => $siteName,
             'honeypot' => self::HONEYPOT,
             'seo' => [
                 'title' => "Sponsor the {$siteName} newsletter",
-                'description' => "Reach founders and makers who follow new micro-SaaS and AI launches. Tell us about your product and we'll get back to you.",
+                'description' => "Reach people who are choosing business software. Tell us about your product and we'll get back to you.",
                 'canonical' => url('/newsletter/sponsor'),
             ],
         ]);

@@ -21,7 +21,7 @@ function votable(): Product
 
 function voteUrl(Product $p): string
 {
-    return '/products/'.$p->slug.'/vote';
+    return '/software/'.$p->slug.'/vote';
 }
 
 it('POST sets the vote idempotently and returns {voted, count}', function () {
@@ -78,7 +78,7 @@ it('only published products are votable', function () {
     $trashed = votable();
     $trashed->delete();
     $this->actingAs($user)->postJson(voteUrl($trashed))->assertNotFound();
-    $this->actingAs($user)->postJson('/products/does-not-exist/vote')->assertNotFound();
+    $this->actingAs($user)->postJson('/software/does-not-exist/vote')->assertNotFound();
 
     expect(DB::table('product_votes')->count())->toBe(0);
 });
@@ -256,16 +256,16 @@ it('product pages expose the viewer vote state', function () {
     $other = votable();
     app(ToggleProductVote::class)->handle($user, $voted, true);
 
-    $this->actingAs($user)->get('/products/'.$voted->slug)
+    $this->actingAs($user)->get('/software/'.$voted->slug)
         ->assertInertia(fn (Assert $page) => $page->where('product.viewer_voted', true));
-    $this->actingAs($user)->get('/products/'.$other->slug)
+    $this->actingAs($user)->get('/software/'.$other->slug)
         ->assertInertia(fn (Assert $page) => $page->where('product.viewer_voted', false));
     $this->app['auth']->forgetGuards();
-    $this->get('/products/'.$voted->slug)
+    $this->get('/software/'.$voted->slug)
         ->assertInertia(fn (Assert $page) => $page->where('product.viewer_voted', false));
     $this->actingAs($user);
 
-    $this->actingAs($user)->get('/products')
+    $this->actingAs($user)->get('/software')
         ->assertInertia(fn (Assert $page) => $page->where('products.data', fn ($rows) => collect($rows)->firstWhere('id', $voted->id)['viewer_voted'] === true
             && collect($rows)->firstWhere('id', $other->id)['viewer_voted'] === false));
     $this->actingAs($user)->get('/')

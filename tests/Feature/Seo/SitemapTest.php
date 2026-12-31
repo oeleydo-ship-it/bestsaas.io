@@ -39,9 +39,9 @@ it('generates chunked sitemaps containing only published products, categories, a
     $p2 = $this->get('/sitemaps/products-2.xml')->assertOk()->getContent();
     $allProductsXml = $p1.$p2;
 
-    expect($allProductsXml)->toContain('/products/live-one')
-        ->toContain('/products/live-two')
-        ->not->toContain('/products/secret-draft');
+    expect($allProductsXml)->toContain('/software/live-one')
+        ->toContain('/software/live-two')
+        ->not->toContain('/software/secret-draft');
 
     $catsXml = $this->get('/sitemaps/categories-1.xml')->assertOk()->getContent();
     expect($catsXml)->toContain('/categories/ai-agents')

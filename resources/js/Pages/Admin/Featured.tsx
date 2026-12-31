@@ -49,7 +49,7 @@ export default function Featured({ placements }: Props) {
                                 <tr key={p.id}>
                                     <td className="p-3 font-medium">
                                         {p.product ? (
-                                            <Link href={`/products/${p.product.slug}`} className="hover:underline">
+                                            <Link href={`/software/${p.product.slug}`} className="hover:underline">
                                                 {p.product.name}
                                             </Link>
                                         ) : (

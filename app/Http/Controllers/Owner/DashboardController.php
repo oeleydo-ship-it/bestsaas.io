@@ -137,8 +137,8 @@ class DashboardController extends Controller
         $outcome = $updater->handle($request->user(), $product, $validated);
 
         $message = match (true) {
-            $outcome['immediate_applied'] && $outcome['moderation_required'] => 'Details saved. Name/URL changes were sent for moderator review.',
-            $outcome['moderation_required'] => 'Name/URL changes were submitted for moderator review.',
+            $outcome['immediate_applied'] && $outcome['moderation_required'] => 'Details saved. Changes to the name, address or pricing model were sent for review.',
+            $outcome['moderation_required'] => 'Your changes were sent for review. The listing stays as it is until they are approved.',
             $outcome['immediate_applied'] => 'Product updated.',
             default => 'No changes detected.',
         };

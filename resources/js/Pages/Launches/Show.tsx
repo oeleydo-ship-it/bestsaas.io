@@ -286,7 +286,7 @@ export default function Show({ launch, product, comments, timezone, seo }: Props
     return (
         <PublicLayout>
             <Head title={seo.title} />
-            <div className="mx-auto w-full max-w-[1440px] px-4 py-10 sm:px-6 lg:px-8 xl:px-10">
+            <div className="mx-auto w-full max-w-[1280px] px-4 py-10 sm:px-6 lg:px-8">
                 <AdminFlash />
                 <div className="mb-4 text-sm text-muted-foreground">
                     <Link href="/launches" className="hover:underline">
@@ -373,7 +373,7 @@ export default function Show({ launch, product, comments, timezone, seo }: Props
 
                     <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-border pt-5">
                         <Button asChild variant="secondary">
-                            <Link href={`/products/${product.slug}`}>View full product listing</Link>
+                            <Link href={`/software/${product.slug}`}>View full product listing</Link>
                         </Button>
                         {product.website_url && (
                             <Button asChild variant="secondary">

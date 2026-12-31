@@ -28,19 +28,18 @@ class DiscoveryFeedController extends Controller
     public function llmsFullTxt(): Response
     {
         $markdown = Cache::remember('discovery:llms_full_txt:v1', 900, function () {
-            $appName = (string) config('app.name', 'NewMicroSaaS');
+            $appName = (string) config('app.name', 'BestSaaS');
             $siteUrl = rtrim(url('/'), '/');
             $grouped = $this->groupedProducts();
 
             $lines = [
                 "# {$appName}",
                 '',
-                "> Curated directory of indie & AI micro-SaaS products, launches, alternatives, and community reviews.",
+                "> Business software by category, with pricing and website.",
                 '',
                 "- Website: {$siteUrl}",
                 "- JSON Feed: {$siteUrl}/api/v1/feed.json",
                 "- Sitemap: {$siteUrl}/sitemap.xml",
-                "- Deals & Perks: {$siteUrl}/deals",
                 '',
             ];
 
@@ -77,7 +76,7 @@ class DiscoveryFeedController extends Controller
             $grouped = $this->groupedProducts();
 
             return [
-                'name' => (string) config('app.name', 'NewMicroSaaS'),
+                'name' => (string) config('app.name', 'BestSaaS'),
                 'url' => url('/'),
                 'generated_at' => now()->toIso8601String(),
                 'total_products' => array_sum(array_map('count', $grouped)),
@@ -143,7 +142,7 @@ class DiscoveryFeedController extends Controller
                 'id' => $p->id,
                 'name' => $p->name,
                 'slug' => $p->slug,
-                'directory_url' => url("/products/{$p->slug}"),
+                'directory_url' => url("/software/{$p->slug}"),
                 'website_url' => ProductCardPresenter::safeUrl($p->website_url),
                 'tagline' => $p->tagline,
                 'description' => Str::limit(trim(strip_tags((string) ($p->description ?? ''))), 240),

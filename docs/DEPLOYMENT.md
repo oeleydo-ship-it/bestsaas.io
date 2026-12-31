@@ -50,7 +50,7 @@ Broadcasting runs on Laravel Reverb. Production needs:
 
 1. `.env`: `BROADCAST_CONNECTION=reverb`, a random `REVERB_APP_KEY` / `REVERB_APP_SECRET`, `REVERB_APP_ID`.
    - `REVERB_HOST` / `REVERB_PORT` / `REVERB_SCHEME`: where the **app** publishes (e.g. `127.0.0.1`, `8080`, `http` on the same box).
-   - `REVERB_PUBLIC_HOST` / `REVERB_PUBLIC_PORT` / `REVERB_PUBLIC_SCHEME`: where **browsers** connect, e.g. `newmicrosaas.com`, `443`, `https`. The embedded social-proof widget on makers' sites uses these too, so they must be public and on TLS.
+   - `REVERB_PUBLIC_HOST` / `REVERB_PUBLIC_PORT` / `REVERB_PUBLIC_SCHEME`: where **browsers** connect, e.g. `bestsaas.io`, `443`, `https`. The embedded social-proof widget on makers' sites uses these too, so they must be public and on TLS.
    - `REVERB_SERVER_HOST=0.0.0.0`, `REVERB_SERVER_PORT=8080`.
 2. A long-running process: `php artisan reverb:start` (supervisor/systemd, restart on deploy with `php artisan reverb:restart`).
 3. The web server proxies WebSocket upgrades on `/app` and `/apps` to Reverb (nginx: `proxy_http_version 1.1; proxy_set_header Upgrade $http_upgrade; proxy_set_header Connection "Upgrade";`).

@@ -1,7 +1,7 @@
 /** Longest title search engines show in full. Same limit as PageTitle::MAX (PHP). */
 export const TITLE_MAX = 60;
 
-/** Letters and digits only, so "New Micro Saas" and "NewMicroSaaS" count as the same name. */
+/** Letters and digits only, so "Best SaaS" and "BestSaaS" count as the same name. */
 const bare = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
 
 /** Characters a reader sees: Inertia passes titles in HTML form, where "&" is written as "&amp;". */

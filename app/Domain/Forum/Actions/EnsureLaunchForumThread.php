@@ -64,7 +64,7 @@ final class EnsureLaunchForumThread
             'title' => $title,
             'slug' => $slug,
             'body' => $body,
-            'link_url' => url("/products/{$product->slug}"),
+            'link_url' => url("/software/{$product->slug}"),
             'status_badges' => $product->status_badges ?? [],
             'score' => 1,
         ]);

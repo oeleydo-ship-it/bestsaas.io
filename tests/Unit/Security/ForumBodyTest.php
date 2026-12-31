@@ -58,14 +58,14 @@ it('marks external links ugc nofollow and opens them in a new tab', function () 
 it('keeps links to this site as ordinary followed links', function () {
     config(['app.url' => 'https://newmicrosaas.com']);
     $clean = ForumBody::sanitize(
-        '<p><a href="/products/acme" rel="nofollow" target="_blank">a</a> '
+        '<p><a href="/software/acme" rel="nofollow" target="_blank">a</a> '
         .'<a href="https://www.newmicrosaas.com/forum/t/general">b</a> '
         .'<a href="https://newmicrosaas.com.evil.io/x">c</a> '
         .'<a href="//evil.io/x">d</a></p>'
     );
 
     expect($clean)
-        ->toContain('<a href="/products/acme">a</a>')
+        ->toContain('<a href="/software/acme">a</a>')
         ->toContain('<a href="https://www.newmicrosaas.com/forum/t/general">b</a>')
         ->toContain('<a href="https://newmicrosaas.com.evil.io/x" target="_blank" rel="ugc nofollow noopener noreferrer">c</a>')
         ->toContain('<a href="//evil.io/x" target="_blank" rel="ugc nofollow noopener noreferrer">d</a>');
@@ -98,7 +98,7 @@ it('finds the first uploaded image for the feed', function () {
 it('detects links that leave the site', function () {
     config(['app.url' => 'https://newmicrosaas.test']);
 
-    expect(ForumBody::hasExternalLinks('<a href="/products/x">in</a><a href="#top">anchor</a>'))->toBeFalse()
+    expect(ForumBody::hasExternalLinks('<a href="/software/x">in</a><a href="#top">anchor</a>'))->toBeFalse()
         ->and(ForumBody::hasExternalLinks('<a href="https://newmicrosaas.test/forum">same host</a>'))->toBeFalse()
         ->and(ForumBody::hasExternalLinks('<a href="https://spam.test">out</a>'))->toBeTrue()
         ->and(ForumBody::hasExternalLinks('<a href="//spam.test">protocol-relative</a>'))->toBeTrue();

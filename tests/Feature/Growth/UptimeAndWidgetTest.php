@@ -160,10 +160,10 @@ it('shows the live status on the public listing only while monitoring is on', fu
     $monitor = UptimeMonitor::query()->create(['product_id' => $product->id, 'url' => 'https://acme.test', 'enabled' => true]);
     $monitor->forceFill(['status' => 'up', 'last_checked_at' => now()])->save();
 
-    $this->get("/products/{$product->slug}")->assertInertia(fn ($page) => $page->where('product.uptime.status', 'up')->etc());
+    $this->get("/software/{$product->slug}")->assertInertia(fn ($page) => $page->where('product.uptime.status', 'up')->etc());
 
     $monitor->forceFill(['enabled' => false])->save();
-    $this->get("/products/{$product->slug}")->assertInertia(fn ($page) => $page->where('product.uptime', null)->etc());
+    $this->get("/software/{$product->slug}")->assertInertia(fn ($page) => $page->where('product.uptime', null)->etc());
 });
 
 // ---------------------------------------------------------------- widget

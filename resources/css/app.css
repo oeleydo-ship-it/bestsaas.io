@@ -5,43 +5,48 @@
 @tailwind utilities;
 
 @layer base {
+    /* BestSaaS palette. RGB channels, so utilities such as bg-primary/10 work. */
     :root {
-        --background: 250 249 247; /* #FAF9F7 warm editorial off-white */
-        --foreground: 24 24 27; /* #18181B deep charcoal */
-        --surface: 255 255 255; /* #FFFFFF crisp white */
-        --surface-muted: 244 243 239; /* #F4F3EF warm stone */
-        --muted: 241 239 234; /* #F1EFEA pill fill */
-        --muted-foreground: 107 114 128; /* #6B7280 slate */
-        --border: 232 230 225; /* #E8E6E1 crisp hairline border */
-        --ring: 241 90 41; /* #F15A29 coral-orange */
-        --primary: 241 90 41; /* #F15A29 coral-orange */
-        --primary-hover: 220 76 30; /* #DC4C1E */
+        --background: 255 255 255;
+        --foreground: 15 23 42; /* #0F172A */
+        --surface: 255 255 255;
+        --surface-muted: 248 250 252; /* #F8FAFC */
+        --muted: 241 245 249; /* #F1F5F9 */
+        --muted-foreground: 100 116 139; /* #64748B */
+        --border: 226 232 240; /* #E2E8F0 */
+        --ring: 37 99 235;
+        --primary: 37 99 235; /* #2563EB */
+        --primary-hover: 29 78 216; /* #1D4ED8 */
         --primary-foreground: 255 255 255;
-        --primary-soft: 255 243 238; /* #FFF3EE soft coral tint */
+        --primary-soft: 239 246 255; /* #EFF6FF */
+        --accent: 14 165 233; /* #0EA5E9 */
         --destructive: 220 38 38;
         --destructive-foreground: 255 255 255;
-        --success: 22 163 74;
-        --warning: 217 119 6;
-        --shadow: 24 24 27;
+        --success: 22 163 74; /* #16A34A: icons and fills; use success-text for words */
+        --success-text: 22 101 52; /* #166534 */
+        --warning: 146 64 14;
+        --shadow: 15 23 42;
         color-scheme: light;
     }
 
     .dark {
-        --background: 15 15 17; /* #0F0F11 */
-        --foreground: 244 244 245; /* #F4F4F5 */
-        --surface: 24 24 27; /* #18181B */
-        --surface-muted: 39 39 42; /* #27272A */
-        --muted: 39 39 42;
-        --muted-foreground: 161 161 170; /* #A1A1AA */
-        --border: 46 46 50; /* #2E2E32 */
-        --ring: 241 90 41;
-        --primary: 241 90 41;
-        --primary-hover: 251 113 68;
-        --primary-foreground: 255 255 255;
-        --primary-soft: 67 20 7;
-        --destructive: 239 68 68;
-        --destructive-foreground: 255 255 255;
+        --background: 15 23 42;
+        --foreground: 241 245 249;
+        --surface: 30 41 59;
+        --surface-muted: 23 32 50;
+        --muted: 51 65 85;
+        --muted-foreground: 168 180 197;
+        --border: 51 65 85;
+        --ring: 96 165 250;
+        --primary: 96 165 250;
+        --primary-hover: 147 197 253;
+        --primary-foreground: 15 23 42;
+        --primary-soft: 30 58 95;
+        --accent: 56 189 248;
+        --destructive: 248 113 113;
+        --destructive-foreground: 15 23 42;
         --success: 74 222 128;
+        --success-text: 134 239 172;
         --warning: 251 191 36;
         --shadow: 0 0 0;
         color-scheme: dark;

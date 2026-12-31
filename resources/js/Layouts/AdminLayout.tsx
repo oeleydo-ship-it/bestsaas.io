@@ -23,6 +23,8 @@ import {
     Tags,
     Users,
     Handshake,
+    ArrowLeftRight,
+    ClipboardCheck,
 } from 'lucide-react';
 import { PropsWithChildren } from 'react';
 import PublicLayout from './PublicLayout';
@@ -39,10 +41,12 @@ export default function AdminLayout({ children }: PropsWithChildren) {
         ...(isAdmin ? [{ label: 'Overview', href: '/admin', icon: <LayoutDashboard className={icon} aria-hidden="true" /> }] : []),
         { label: 'Products', href: '/admin/products', icon: <Package className={icon} aria-hidden="true" /> },
         { label: 'Submissions', href: '/admin/submissions', icon: <Inbox className={icon} aria-hidden="true" /> },
+        { label: 'Data quality', href: '/admin/quality', icon: <ClipboardCheck className={icon} aria-hidden="true" /> },
         { label: 'Reviews', href: '/admin/reviews', icon: <MessageSquareWarning className={icon} aria-hidden="true" /> },
         { label: 'Launches', href: '/admin/launches', icon: <Rocket className={icon} aria-hidden="true" /> },
         ...(isAdmin
             ? [
+                  { label: 'Comparisons', href: '/admin/comparisons', icon: <ArrowLeftRight className={icon} aria-hidden="true" /> },
                   { label: 'Categories', href: '/admin/categories', icon: <FolderTree className={icon} aria-hidden="true" /> },
                   { label: 'Tags', href: '/admin/tags', icon: <Tags className={icon} aria-hidden="true" /> },
                   { label: 'Pages', href: '/admin/pages', icon: <FileCode2 className={icon} aria-hidden="true" /> },

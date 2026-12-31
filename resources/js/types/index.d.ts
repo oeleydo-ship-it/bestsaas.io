@@ -27,5 +27,9 @@ export type PageProps<
     /** Reverb (Pusher protocol) settings for live updates; null when off or signed out. */
     realtime?: RealtimeConfig | null;
     features?: { ai_search?: boolean };
+    /** Products saved to the shortlist: the account's, or this browser session's for guests. */
+    shortlist_count?: number;
+    /** Address patterns that are switched off (config/legacy.php). */
+    hidden_sections?: string[];
     ziggy: Config & { location: string };
 };

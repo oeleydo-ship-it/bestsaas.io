@@ -495,7 +495,7 @@ export function ForumShell({
     children: ReactNode;
 }) {
     return (
-        <div className="mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto w-full max-w-[1280px] px-4 sm:px-6 lg:px-8">
             <div className="grid gap-6 lg:grid-cols-[256px_minmax(0,1fr)] xl:grid-cols-[256px_minmax(0,1fr)_316px]">
                 <aside className="hidden border-r border-border lg:block">
                     <div className="sticky top-16 max-h-[calc(100vh-4rem)] overflow-y-auto">{left}</div>

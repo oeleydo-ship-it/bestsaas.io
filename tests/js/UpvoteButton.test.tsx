@@ -35,7 +35,7 @@ describe('UpvoteButton', () => {
         await userEvent.click(button());
         expect(button()).toHaveAttribute('aria-pressed', 'true');
         expect(button()).toHaveTextContent('5'); // optimistic, request still in flight
-        expect(fetchMock).toHaveBeenCalledWith('/products/acme/vote', expect.objectContaining({ method: 'POST' }));
+        expect(fetchMock).toHaveBeenCalledWith('/software/acme/vote', expect.objectContaining({ method: 'POST' }));
 
         resolve(await respond(200, { voted: true, count: 7 })); // others voted meanwhile
         await waitFor(() => expect(button()).toHaveTextContent('7'));
@@ -50,7 +50,7 @@ describe('UpvoteButton', () => {
         await userEvent.click(button());
 
         await waitFor(() => expect(button()).toHaveTextContent('3'));
-        expect(fetchMock).toHaveBeenCalledWith('/products/acme/vote', expect.objectContaining({ method: 'DELETE' }));
+        expect(fetchMock).toHaveBeenCalledWith('/software/acme/vote', expect.objectContaining({ method: 'DELETE' }));
         expect(button()).toHaveAttribute('aria-pressed', 'false');
     });
 

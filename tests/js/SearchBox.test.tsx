@@ -67,6 +67,6 @@ describe('SearchBox', () => {
 
         await userEvent.keyboard('{ArrowDown}{Enter}');
 
-        expect(visit).toHaveBeenCalledWith('/products/acme-ai');
+        expect(visit).toHaveBeenCalledWith('/software/acme-ai');
     });
 });

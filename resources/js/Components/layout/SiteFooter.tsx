@@ -1,3 +1,4 @@
+import { isHidden } from '@/lib/hiddenSections';
 import { footerGroups } from '@/lib/nav';
 import { Link, usePage } from '@inertiajs/react';
 import { Logo, useBranding } from './Logo';
@@ -24,13 +25,17 @@ const isExternal = (href: string) => /^https?:\/\//i.test(href);
 
 export function SiteFooter() {
     const { name, tagline } = useBranding();
-    const { cms, settings } = usePage().props as unknown as {
+    const { cms, settings, hidden_sections } = usePage().props as unknown as {
         cms?: { footer_pages?: { label: string; href: string; group: string }[] };
+        hidden_sections?: string[];
         settings?: { footer_navigation?: FooterSettings | null };
     };
 
     const custom = settings?.footer_navigation;
-    const baseColumns: FooterColumn[] = Array.isArray(custom?.columns) ? custom.columns : footerGroups;
+    const baseColumns: FooterColumn[] = (Array.isArray(custom?.columns) ? custom.columns : footerGroups).map((g) => ({
+        ...g,
+        links: g.links.filter((l) => !isHidden(l.href, hidden_sections)),
+    }));
 
     // CMS pages flagged "show in footer" are appended to the column whose heading matches their footer group.
     const extraPages = cms?.footer_pages ?? [];
@@ -48,14 +53,14 @@ export function SiteFooter() {
         : `© ${year} ${name}. All rights reserved.`;
 
     return (
-        <footer className="mt-12 border-t border-border bg-surface">
-            <div className="mx-auto w-full max-w-[1440px] px-4 py-12 sm:px-6 lg:px-8 xl:px-10">
-                <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-5">
+        <footer className="mt-16 border-t border-border bg-surface-muted">
+            <div className="mx-auto w-full max-w-[1280px] px-4 py-12 sm:px-6 lg:px-8">
+                <div className="grid gap-10 lg:grid-cols-5">
                     <div className="lg:col-span-1">
                         <Logo />
                         {blurb && <p className="mt-3 max-w-xs text-sm text-muted-foreground">{blurb}</p>}
                     </div>
-                    <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 sm:col-span-2 lg:col-span-4 xl:grid-cols-5">
+                    <div className="grid grid-cols-2 gap-8 sm:grid-cols-4 lg:col-span-4">
                         {groups.map((group, gi) => (
                             <nav key={`${group.title}-${gi}`} aria-label={group.title}>
                                 <h2 className="text-sm font-semibold">{group.title}</h2>

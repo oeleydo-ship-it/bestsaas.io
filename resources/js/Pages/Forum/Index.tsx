@@ -134,7 +134,7 @@ function PostCard({ post }: { post: ForumPostItem }) {
                     })}
                     {post.product && (
                         <Link
-                            href={`/products/${post.product.slug}`}
+                            href={`/software/${post.product.slug}`}
                             className="inline-flex rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-semibold text-primary hover:bg-primary/20"
                         >
                             {post.product.name}

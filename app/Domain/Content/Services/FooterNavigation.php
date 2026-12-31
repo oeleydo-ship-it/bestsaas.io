@@ -3,6 +3,7 @@
 namespace App\Domain\Content\Services;
 
 use App\Domain\Admin\Services\Settings;
+use App\Support\LegacySections;
 
 /**
  * The public site footer: link columns, an optional blurb under the logo and the copyright line.
@@ -18,32 +19,24 @@ class FooterNavigation
     public const MAX_LINKS = 12;
 
     public const DEFAULT_COLUMNS = [
-        ['title' => 'Explore', 'links' => [
-            ['label' => 'Discover', 'href' => '/discover', 'new_tab' => false],
-            ['label' => 'Launches', 'href' => '/launches', 'new_tab' => false],
+        ['title' => 'Discover', 'links' => [
+            ['label' => 'All software', 'href' => '/software', 'new_tab' => false],
+            ['label' => 'Software finder', 'href' => '/finder', 'new_tab' => false],
             ['label' => 'Categories', 'href' => '/categories', 'new_tab' => false],
+            ['label' => 'Your shortlist', 'href' => '/shortlist', 'new_tab' => false],
+        ]],
+        ['title' => 'Compare', 'links' => [
+            ['label' => 'Comparisons', 'href' => '/compare', 'new_tab' => false],
             ['label' => 'Alternatives', 'href' => '/alternatives', 'new_tab' => false],
-            ['label' => 'Deals & Perks', 'href' => '/deals', 'new_tab' => false],
-            ['label' => 'Collections', 'href' => '/collections', 'new_tab' => false],
-        ]],
-        ['title' => 'Community', 'links' => [
             ['label' => 'Blog', 'href' => '/blog', 'new_tab' => false],
-            ['label' => 'Forum', 'href' => '/forum', 'new_tab' => false],
-            ['label' => 'Submit a product', 'href' => '/submit', 'new_tab' => false],
-            ['label' => 'Search', 'href' => '/search', 'new_tab' => false],
-        ]],
-        ['title' => 'Free tools', 'links' => [
-            ['label' => 'Uptime Checker', 'href' => '/tools/uptime-checker', 'new_tab' => false],
-            ['label' => 'SEO Checker', 'href' => '/tools/seo-checker', 'new_tab' => false],
-            ['label' => 'All tools', 'href' => '/tools', 'new_tab' => false],
         ]],
         ['title' => 'Company', 'links' => [
             ['label' => 'About', 'href' => '/about', 'new_tab' => false],
-            ['label' => 'Pricing', 'href' => '/pricing', 'new_tab' => false],
             ['label' => 'Contact', 'href' => '/contact', 'new_tab' => false],
+            ['label' => 'Submit Software', 'href' => '/submit', 'new_tab' => false],
         ]],
         ['title' => 'Legal', 'links' => [
-            ['label' => 'Privacy', 'href' => '/privacy', 'new_tab' => false],
+            ['label' => 'Privacy Policy', 'href' => '/privacy', 'new_tab' => false],
             ['label' => 'Terms', 'href' => '/terms', 'new_tab' => false],
         ]],
     ];
@@ -60,7 +53,12 @@ class FooterNavigation
     {
         $stored = $this->settings->get(self::SETTING);
 
-        return is_array($stored) ? self::normalise($stored) : self::defaults();
+        $footer = is_array($stored) ? self::normalise($stored) : self::defaults();
+        foreach ($footer['columns'] as &$column) {
+            $column['links'] = array_values(array_filter($column['links'], fn (array $l) => ! LegacySections::hides($l['href'])));
+        }
+
+        return $footer;
     }
 
     /** @return list<string> column titles, for the CMS page form's "Footer column" picker */

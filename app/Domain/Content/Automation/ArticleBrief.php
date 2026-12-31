@@ -44,7 +44,7 @@ final class ArticleBrief
         return new self(
             (string) $topic?->title, (string) $topic?->primary_keyword, $topic?->secondary_keywords ?? [],
             (string) ($schedule?->option('format') ?? $topic?->format ?? 'guide'), (string) $topic?->angle, (string) ($schedule?->option('category') ?? $topic?->category ?? ''),
-            $s->niche ?: 'AI tools, SaaS and micro-SaaS products', $s->audience ?: 'Founders, makers and small teams choosing software',
+            $s->niche ?: 'business software', $s->audience ?: 'Small and medium-sized teams choosing software',
             (string) ($schedule?->option('writing_style') ?? $s->writing_style), (string) $s->brand_voice, $s->language ?: 'English',
             $min, max($min, (int) ($schedule?->option('max_words') ?? $s->max_words)),
             $s->target_keywords ?? [], $s->categories ?? [], $s->topics_to_avoid ?? [], $s->seo_enabled, $topic?->sources ?? [],

@@ -1,9 +1,6 @@
-{{-- Shown until the React page takes over, and to visitors and crawlers without JavaScript (App\Support\Seo\PageFallback). --}}
-<div data-server-fallback class="mx-auto w-full max-w-[1440px] px-4 py-10 sm:px-6 lg:px-8 xl:px-10">
+{{-- For visitors and crawlers without JavaScript (App\Support\Seo\PageFallback). app.blade.php hides it from everyone else until React replaces it. --}}
+<div data-server-fallback class="crawler-text mx-auto w-full max-w-[1280px] px-4 py-10 sm:px-6 lg:px-8">
     <nav aria-label="Main" class="mb-8 flex flex-wrap gap-4 text-sm text-muted-foreground">
-        @foreach (['/' => 'Home', '/products' => 'Products', '/categories' => 'Categories', '/alternatives' => 'Alternatives', '/launches' => 'Launches', '/collections' => 'Collections', '/blog' => 'Blog', '/forum' => 'Forum', '/tools' => 'Free tools'] as $url => $label)
-            <a href="{{ $url }}">{{ $label }}</a>
-        @endforeach
         @foreach ($fallback['nav'] as $link)
             <a href="{{ $link['url'] }}">{{ $link['name'] }}</a>
         @endforeach

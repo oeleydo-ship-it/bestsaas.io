@@ -4,7 +4,7 @@ import { type Page } from '@playwright/test';
 
 export const MEMBER = { email: 'member@example.test', password: process.env.E2E_MEMBER_PASSWORD ?? 'dev-member-password' };
 export const OWNER = { email: 'owner@example.test', password: process.env.E2E_OWNER_PASSWORD ?? 'dev-owner-password' };
-export const PRODUCT_PATH = '/products/e2e-community-product';
+export const PRODUCT_PATH = '/software/e2e-community-product';
 export const PRODUCT_NAME = 'E2E Community Product';
 
 /** Shared beforeAll of workflows B and C: built assets only, then a fresh fixture product (see docs/E2E.md). */

@@ -1,0 +1,21 @@
+{
+    "today": "2026-12-31",
+    "about": "Shared by MonthlyCostTest.php and costEstimate.test.ts, so the finder and the estimator always agree. Rules default to a sourced 12.00 USD per person per month.",
+    "cases": [
+        { "name": "no rules", "team": 5, "rules": [], "expected": null },
+        { "name": "per person", "team": 5, "rules": [{}], "expected": 6000 },
+        { "name": "minimum seats", "team": 1, "rules": [{ "min_seats": 3 }], "expected": 3600 },
+        { "name": "flat", "team": 40, "rules": [{ "kind": "flat", "amount_minor": 4900 }], "expected": 4900 },
+        { "name": "cheapest known plan", "team": 5, "rules": [{}, { "kind": "flat", "amount_minor": 4900 }], "expected": 4900 },
+        { "name": "free plan", "team": 5, "rules": [{}, { "kind": "free", "amount_minor": null, "currency": null, "interval": null }], "expected": 0 },
+        { "name": "free plan too small", "team": 6, "rules": [{}, { "kind": "free", "amount_minor": null, "currency": null, "interval": null, "max_seats": 5 }], "expected": 7200 },
+        { "name": "team over every limit", "team": 60, "rules": [{ "kind": "flat", "max_seats": 50 }], "expected": null },
+        { "name": "custom", "team": 5, "rules": [{ "kind": "custom", "amount_minor": null, "currency": null, "interval": null }], "expected": null },
+        { "name": "yearly only", "team": 5, "rules": [{ "interval": "year", "amount_minor": 12000 }], "expected": null },
+        { "name": "no source", "team": 5, "rules": [{ "source_url": null }], "expected": null },
+        { "name": "unsafe source", "team": 5, "php_only": true, "rules": [{ "source_url": "javascript:alert(1)" }], "expected": null },
+        { "name": "no checked date", "team": 5, "rules": [{ "checked_at": null }], "expected": null },
+        { "name": "checked in the future", "team": 5, "rules": [{ "checked_at": "2027-01-01" }], "expected": null },
+        { "name": "two currencies", "team": 5, "rules": [{}, { "currency": "EUR" }], "expected": null }
+    ]
+}

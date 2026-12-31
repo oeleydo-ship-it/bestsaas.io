@@ -156,7 +156,7 @@ it('blocks links inside the text when admins disabled external links', function 
 
     // Links within the site are still fine.
     $this->actingAs(richMember())->post('/forum', $base + [
-        'body' => '<p>Compare with <a href="/products/notion">Notion</a> in the directory.</p>',
+        'body' => '<p>Compare with <a href="/software/notion">Notion</a> in the directory.</p>',
     ])->assertSessionHasNoErrors();
 });
 

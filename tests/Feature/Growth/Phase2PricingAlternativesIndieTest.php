@@ -26,15 +26,15 @@ it('stamps last_verified_at on approval and renders programmatic /alternatives/{
 
     expect($product->fresh()->last_verified_at)->not->toBeNull();
 
-    // Programmatic /alternatives/notion SEO page lists NoteLite + ItemList/SoftwareApplication JSON-LD
+    // Programmatic /alternatives/notion SEO page lists NoteLite + ItemList JSON-LD
     $this->get('/alternatives/notion')
         ->assertOk()
         ->assertSee('NoteLite')
-        ->assertSee('Best Notion Alternatives')
-        ->assertSee('SoftwareApplication');
+        ->assertSee('Notion alternatives')
+        ->assertSee('ItemList');
 
     // Product detail page shows pricing, verification, indie tags & alternatives_to
-    $this->get("/products/{$product->slug}")
+    $this->get("/software/{$product->slug}")
         ->assertOk()
         ->assertSee('$29 lifetime')
         ->assertSee('Solo-Founded');

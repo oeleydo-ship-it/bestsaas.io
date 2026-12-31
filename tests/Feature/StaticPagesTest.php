@@ -4,7 +4,7 @@ use Inertia\Testing\AssertableInertia as Assert;
 
 it('renders every primary nav and footer page without dead links', function () {
     $pages = [
-        '/discover' => 'Products/Index',
+        '/software' => 'Products/Index',
         '/launches' => 'Launches/Index',
         '/categories' => 'Categories/Index',
         '/alternatives' => 'Products/AlternativesIndex',

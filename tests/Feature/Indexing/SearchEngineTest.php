@@ -120,7 +120,7 @@ it('announces products made by an admin, but no drafts', function () {
     $create->handle(roleUser('admin'), ['name' => 'Draft', 'slug' => 'draft-one', 'status' => 'draft']);
     expect(waiting())->toBe([]);
     $create->handle(roleUser('admin'), ['name' => 'Live', 'slug' => 'live-one', 'status' => 'published', 'features' => [['title' => 'Fast']]]);
-    expect(waiting())->toBe(['/products/live-one' => 'published']);
+    expect(waiting())->toBe(['/software/live-one' => 'published']);
 });
 
 it('announces an approved submission and its launch thread', function () {
@@ -133,7 +133,7 @@ it('announces an approved submission and its launch thread', function () {
 
     app(ApproveSubmission::class)->handle(roleUser('admin'), $submission->refresh());
     $thread = ForumPost::query()->where('product_id', $product->id)->sole();
-    expect(waiting())->toEqualCanonicalizing(['/products/acme-notes' => 'published', "/forum/{$thread->slug}" => 'published']);
+    expect(waiting())->toEqualCanonicalizing(['/software/acme-notes' => 'published', "/forum/{$thread->slug}" => 'published']);
 });
 
 it('announces threads written by members, but not hidden or thin ones', function () {
@@ -176,7 +176,7 @@ it('announces real changes, not votes, views, pins or activity', function () {
     $post->update(['content' => '<p>New text</p>']);
     $product->update(['tagline' => 'Another line']);
     $thread->update(['body' => LONG_BODY.' And more.']);
-    expect(waiting())->toBe(['/blog/pricing-guide' => 'updated', '/products/live' => 'updated', '/forum/first-prices' => 'updated']);
+    expect(waiting())->toBe(['/blog/pricing-guide' => 'updated', '/software/live' => 'updated', '/forum/first-prices' => 'updated']);
 });
 
 it('announces a changed feature list once', function () {
@@ -184,7 +184,7 @@ it('announces a changed feature list once', function () {
     $product = Product::factory()->published()->create(['slug' => 'live']);
     indexingOn();
     app(UpdateProduct::class)->handle(roleUser('admin'), $product, ['features' => [['title' => 'One'], ['title' => 'Two']]]);
-    expect(waiting())->toBe(['/products/live' => 'updated']);
+    expect(waiting())->toBe(['/software/live' => 'updated']);
 });
 
 it('announces removals and both addresses of a moved page', function () {
@@ -203,7 +203,7 @@ it('announces removals and both addresses of a moved page', function () {
     $hidden->forceFill(['hidden_at' => now()])->save();
     expect(waiting())->toBe([
         '/blog/pricing-guide' => 'removed', '/blog/old-name' => 'removed', '/blog/new-name' => 'published',
-        '/products/suspended' => 'removed', '/products/drop' => 'removed', '/forum/first-prices' => 'removed',
+        '/software/suspended' => 'removed', '/software/drop' => 'removed', '/forum/first-prices' => 'removed',
     ]);
 
     // Deleting for good what was already gone is no news.

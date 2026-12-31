@@ -111,7 +111,7 @@ export default function SeoChecker() {
                     <p className="mt-2 text-sm text-muted-foreground">
                         Compare keyword research, backlink and rank-tracking tools like Ahrefs, Semrush and Moz.
                     </p>
-                    <Link href="/products/ahrefs/alternatives" className="mt-4 inline-block text-sm font-medium text-primary hover:underline">
+                    <Link href="/software/ahrefs/alternatives" className="mt-4 inline-block text-sm font-medium text-primary hover:underline">
                         Browse SEO tools →
                     </Link>
                 </section>

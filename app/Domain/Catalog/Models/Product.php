@@ -51,6 +51,7 @@ class Product extends Model
     protected function casts(): array
     {
         return [
+            'editorial' => 'array',
             'status' => ProductStatus::class,
             'is_featured' => 'boolean',
             'featured_at' => 'datetime',
@@ -164,6 +165,18 @@ class Product extends Model
     public function links(): HasMany
     {
         return $this->hasMany(ProductLink::class);
+    }
+
+    /** Sourced list prices for the cost estimator. */
+    public function pricingRules(): HasMany
+    {
+        return $this->hasMany(ProductPricingRule::class)->orderBy('sort_order')->orderBy('id');
+    }
+
+    /** Checked answers to the needs of config/needs.php; a missing one is not known. */
+    public function facts(): HasMany
+    {
+        return $this->hasMany(ProductFact::class);
     }
 
     /** Push this product to the index if (and only if) it is publicly searchable. */

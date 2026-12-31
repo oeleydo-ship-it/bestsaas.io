@@ -36,6 +36,7 @@ Disallow: /login
 Disallow: /register
 Disallow: /api
 Disallow: /random
+Disallow: /go/
 
 Sitemap: {$sitemap}
 TXT;

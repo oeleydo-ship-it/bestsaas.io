@@ -19,7 +19,7 @@ use Illuminate\Validation\ValidationException;
 /**
  * Merge a duplicate ($drop) into the product to keep ($keep), in ONE transaction with both rows locked:
  * moves tags/categories (union), features/images/links (de-duplicated), fills keep's EMPTY fields from drop,
- * records a redirect /products/{drop} -> /products/{keep}, soft-deletes drop (its slug stays reserved, and Scout
+ * records a redirect /software/{drop} -> /software/{keep}, soft-deletes drop (its slug stays reserved, and Scout
  * removes it from the index), and writes audit rows.
  *
  * Later tasks that add product-owned data (votes, reviews, bookmarks, ...) register their mover here:
@@ -50,6 +50,10 @@ class MergeProducts
             'features' => fn (Product $k, Product $d) => self::moveUnique($k, $d, ProductFeature::class, 'title', fn (string $v) => mb_strtolower(trim($v)), true),
             'images' => fn (Product $k, Product $d) => self::moveUnique($k, $d, ProductImage::class, 'path', fn (string $v) => $v, true),
             'links' => fn (Product $k, Product $d) => self::moveUnique($k, $d, ProductLink::class, 'url', fn (string $v) => rtrim(mb_strtolower(trim($v)), '/'), false),
+            // Two price lists are never mixed: the dropped product's prices only move when the kept one has none.
+            'pricing_rules' => fn (Product $k, Product $d) => $k->pricingRules()->exists() ? null : $d->pricingRules()->update(['product_id' => $k->id]),
+            // The kept product's own answers win.
+            'facts' => fn (Product $k, Product $d) => $d->facts()->whereNotIn('key', $k->facts()->pluck('key'))->update(['product_id' => $k->id]),
         ] + self::$registered;
     }
 
@@ -84,8 +88,8 @@ class MergeProducts
             }
             $k->save();
 
-            $fromPath = '/products/'.$d->slug;
-            Redirect::point($fromPath, '/products/'.$k->slug);
+            $fromPath = '/software/'.$d->slug;
+            Redirect::point($fromPath, '/software/'.$k->slug);
 
             $d->delete(); // soft delete: slug stays reserved; Scout drops it from the index
 

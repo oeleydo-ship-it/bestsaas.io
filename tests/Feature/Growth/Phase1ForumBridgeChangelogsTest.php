@@ -43,7 +43,7 @@ it('auto-creates a linked Product Launches forum thread when a product is approv
     expect($thread->fresh()->comments_count)->toBe(1);
 
     // Product detail page loads cleanly with linked thread
-    $this->get("/products/{$product->slug}")->assertOk();
+    $this->get("/software/{$product->slug}")->assertOk();
 });
 
 it('filters both directory and forum by founder status badges', function () {
@@ -60,7 +60,7 @@ it('filters both directory and forum by founder status badges', function () {
         'status_badges' => ['open_acquisition'],
     ]);
 
-    $this->get('/products?badge=beta_testers')
+    $this->get('/software?badge=beta_testers')
         ->assertOk()
         ->assertSee('BetaApp')
         ->assertDontSee('OtherApp');
@@ -97,7 +97,7 @@ it('allows only product owners/founders to post changelogs and updates last_acti
 
     // Stranger gets 403
     $this->actingAs($stranger)
-        ->post("/products/{$product->slug}/changelogs", [
+        ->post("/software/{$product->slug}/changelogs", [
             'version' => 'v1.2',
             'title' => 'Unauthorized update',
             'body' => 'Should be forbidden for non-owners.',
@@ -106,7 +106,7 @@ it('allows only product owners/founders to post changelogs and updates last_acti
 
     // Founder succeeds
     $this->actingAs($founder)
-        ->post("/products/{$product->slug}/changelogs", [
+        ->post("/software/{$product->slug}/changelogs", [
             'version' => 'v2.0.0',
             'title' => 'Added Slack webhooks and dark mode',
             'body' => 'Shipped real-time Slack notifications and a crisp dark theme.',

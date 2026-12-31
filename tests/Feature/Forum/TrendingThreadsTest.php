@@ -9,7 +9,6 @@ use App\Domain\Forum\Services\TrendingThreads;
 use App\Models\User;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
-use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(function () {
     HomeFeed::forget();
@@ -49,31 +48,26 @@ function trendingReply(ForumPost $post, string $at, array $attrs = []): ForumCom
     return $comment;
 }
 
-it('shows trending threads on the homepage with title, link, votes and replies', function () {
+it('lists trending threads with title, link, votes and replies', function () {
     $post = trendingPost('Best AI meeting notes tool?', ['score' => 7]);
     trendingReply($post, now()->subMinutes(10)->toDateTimeString());
 
-    $this->get('/')->assertOk()->assertInertia(fn (Assert $page) => $page
-        ->component('Home')
-        ->has('trendingThreads', 1)
-        ->where('trendingThreads.0.title', 'Best AI meeting notes tool?')
-        ->where('trendingThreads.0.href', '/forum/'.$post->slug)
-        ->where('trendingThreads.0.score', 7)
-        ->where('trendingThreads.0.comments_count', 1)
-        ->where('trendingThreads.0.topic.slug', 'general'));
+    $threads = TrendingThreads::forHome();
+    expect($threads)->toHaveCount(1)->and($threads[0])->toMatchArray(['title' => 'Best AI meeting notes tool?', 'href' => '/forum/'.$post->slug, 'score' => 7, 'comments_count' => 1])
+        ->and($threads[0]['topic']['slug'])->toBe('general');
 });
 
 it('returns an empty list (the empty state) when no discussion is active', function () {
     trendingPost('Ancient thread', [], now()->subDays(TrendingThreads::WINDOW_DAYS + 5)->toDateTimeString());
 
-    $this->get('/')->assertOk()->assertInertia(fn (Assert $page) => $page->where('trendingThreads', []));
+    expect(TrendingThreads::forHome())->toBe([]);
 });
 
-it('hides the widget entirely when the forum is disabled', function () {
+it('returns nothing when the forum is disabled', function () {
     trendingPost('Would be trending');
     app(Settings::class)->set('forum_enabled', false);
 
-    $this->get('/')->assertOk()->assertInertia(fn (Assert $page) => $page->where('trendingThreads', null));
+    expect(TrendingThreads::forHome())->toBeNull();
 });
 
 it('excludes hidden, deleted and locked threads', function () {

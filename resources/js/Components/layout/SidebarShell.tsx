@@ -1,3 +1,4 @@
+import { isHidden } from '@/lib/hiddenSections';
 import { cn } from '@/lib/utils';
 import { Link, usePage } from '@inertiajs/react';
 import { ReactNode } from 'react';
@@ -14,7 +15,7 @@ export interface SidebarItem {
 
 /** Responsive sidebar + content: sidebar collapses to a horizontal scroller on mobile. */
 export function SidebarShell({ title, items, children }: { title: string; items: SidebarItem[]; children: ReactNode }) {
-    const { ziggy } = usePage().props as { ziggy: { location: string } };
+    const { ziggy, hidden_sections } = usePage().props as { ziggy: { location: string }; hidden_sections?: string[] };
     const path = typeof window === 'undefined' ? new URL(ziggy.location).pathname : window.location.pathname;
 
     return (
@@ -22,7 +23,7 @@ export function SidebarShell({ title, items, children }: { title: string; items:
             <nav aria-label={title} className="lg:w-56 lg:shrink-0">
                 <h2 className="mb-2 hidden px-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground lg:block">{title}</h2>
                 <ul className="flex gap-1 overflow-x-auto lg:flex-col">
-                    {items.map((item) => {
+                    {items.filter((item) => !isHidden(item.href, hidden_sections)).map((item) => {
                         const active = path === item.href || (item.also ?? []).includes(path);
                         return (
                             <li key={item.href}>

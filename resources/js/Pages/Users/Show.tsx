@@ -212,7 +212,7 @@ export default function Show({ profile, reviews, products = [], seo }: Props) {
                                                 <div className="min-w-0 flex-1">
                                                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                                                         <Link
-                                                            href={`/products/${r.product.slug}#reviews`}
+                                                            href={`/software/${r.product.slug}#reviews`}
                                                             className="font-medium hover:underline"
                                                         >
                                                             {r.product.name}

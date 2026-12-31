@@ -4,9 +4,9 @@ import { HTMLAttributes } from 'react';
 export type BadgeVariant = 'default' | 'primary' | 'success' | 'warning' | 'destructive' | 'outline';
 
 const variants: Record<BadgeVariant, string> = {
-    default: 'bg-muted text-muted-foreground',
+    default: 'bg-muted text-foreground',
     primary: 'bg-primary-soft text-primary',
-    success: 'bg-success/10 text-success',
+    success: 'bg-success/10 text-success-text',
     warning: 'bg-warning/10 text-warning',
     destructive: 'bg-destructive/10 text-destructive',
     outline: 'border border-border text-muted-foreground',

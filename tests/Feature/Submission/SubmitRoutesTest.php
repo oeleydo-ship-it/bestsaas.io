@@ -67,7 +67,7 @@ test('submitting an existing published product returns the duplicate payload wit
         ->assertStatus(409)
         ->assertJsonPath('duplicate.published', true)
         ->assertJsonPath('duplicate.product.slug', 'acme')
-        ->assertJsonPath('duplicate.product.url', '/products/acme')
+        ->assertJsonPath('duplicate.product.url', '/software/acme')
         ->assertJsonPath('duplicate.actions.request_ownership', null)
         ->assertJsonPath('duplicate.actions.suggest_edit', null);
 
@@ -93,11 +93,11 @@ test('non-ajax duplicate redirects back to the form with the payload flashed', f
 test('ownership and suggest-edit actions appear only when their routes exist', function () {
     Product::factory()->published()->create(['slug' => 'acme', 'website_url' => 'https://acme.com']);
     config(['submission.duplicate_actions' => ['request_ownership' => 'test.claim', 'suggest_edit' => 'test.suggest']]);
-    Route::get('/products/{slug}/claim', fn () => 'x')->name('test.claim');
+    Route::get('/software/{slug}/claim', fn () => 'x')->name('test.claim');
     Route::getRoutes()->refreshNameLookups();
 
     $this->actingAs(submitter())->postJson('/submit', ['url' => 'https://acme.com'])
-        ->assertJsonPath('duplicate.actions.request_ownership', '/products/acme/claim')
+        ->assertJsonPath('duplicate.actions.request_ownership', '/software/acme/claim')
         ->assertJsonPath('duplicate.actions.suggest_edit', null);
 });
 

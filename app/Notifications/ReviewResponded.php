@@ -19,7 +19,7 @@ class ReviewResponded extends DirectoryNotification
         return (new MailMessage)
             ->subject('The owner of '.self::plain($this->productName).' responded to your review')
             ->line('The owner of "'.self::plain($this->productName).'" responded to your review.')
-            ->action('See the response', url('/products/'.$this->slug.'#reviews'));
+            ->action('See the response', url('/software/'.$this->slug.'#reviews'));
     }
 
     /** @return array<string, mixed> */
@@ -30,7 +30,7 @@ class ReviewResponded extends DirectoryNotification
             'message' => 'The owner of "'.self::plain($this->productName).'" responded to your review.',
             'product_id' => $this->productId,
             'review_id' => $this->reviewId,
-            'url' => '/products/'.$this->slug.'#reviews',
+            'url' => '/software/'.$this->slug.'#reviews',
         ];
     }
 }

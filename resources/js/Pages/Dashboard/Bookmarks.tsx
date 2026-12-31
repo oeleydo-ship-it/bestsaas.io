@@ -26,7 +26,7 @@ export default function Bookmarks({ products }: Props) {
                     icon={<Bookmark className="h-6 w-6" aria-hidden="true" />}
                     title="No bookmarks yet"
                     description="Use the bookmark button on any product to save it here."
-                    action={<Button asChild><Link href="/products">Browse products</Link></Button>}
+                    action={<Button asChild><Link href="/software">Browse products</Link></Button>}
                 />
             ) : (
                 <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">

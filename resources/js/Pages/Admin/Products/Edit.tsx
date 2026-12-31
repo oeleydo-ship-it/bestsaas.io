@@ -1,6 +1,6 @@
 import { ProductAssetUploader } from '@/Components/domain/ProductAssetUploader';
 import AdminLayout from '@/Layouts/AdminLayout';
-import { Head } from '@inertiajs/react';
+import { Head, Link } from '@inertiajs/react';
 import { ProductForm, ProductFormProps } from './Form';
 
 type EditProduct = NonNullable<ProductFormProps['product']> & {
@@ -13,7 +13,12 @@ export default function Edit({ options, product }: { options: ProductFormProps['
     return (
         <AdminLayout>
             <Head title={`Edit ${product.name}`} />
-            <h1 className="mb-6 text-2xl font-semibold tracking-tight">Edit product</h1>
+            <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+                <h1 className="text-2xl font-semibold tracking-tight">Edit product</h1>
+                <Link href={`/admin/products/${product.id}/data`} className="font-medium text-primary hover:underline">
+                    Prices, facts and editors&apos; view
+                </Link>
+            </div>
             <ProductAssetUploader
                 productName={product.name}
                 logoUrl={product.logo_url ?? null}

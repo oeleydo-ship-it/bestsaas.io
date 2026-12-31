@@ -134,7 +134,7 @@ export default function Seo({ products, limits, billing_url }: Props) {
                                             {a?.score ?? '—'}
                                         </div>
                                         <div className="min-w-0">
-                                            <Link href={`/products/${p.slug}`} className="font-semibold hover:underline">
+                                            <Link href={`/software/${p.slug}`} className="font-semibold hover:underline">
                                                 {p.name}
                                             </Link>
                                             <p className="truncate text-xs text-muted-foreground">{p.website_url}</p>

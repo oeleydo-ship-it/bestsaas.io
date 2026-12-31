@@ -4,6 +4,8 @@ namespace App\Support\Seo;
 
 use App\Domain\Content\Services\FooterNavigation;
 use App\Domain\Forum\Support\ForumBody;
+use App\Domain\Quality\ListingData;
+use App\Support\LegacySections;
 use App\Support\Security\HtmlSanitizer;
 use Illuminate\Support\Str;
 
@@ -15,6 +17,25 @@ use Illuminate\Support\Str;
 final class PageFallback
 {
     private const MAX_LINKS = 60;
+
+    /** The site header (primaryNav in resources/js/lib/nav.ts), plus the finder, which the homepage links to. */
+    private const NAV = [
+        ['name' => 'Home', 'href' => '/'],
+        ['name' => 'Discover', 'href' => '/software'],
+        ['name' => 'Categories', 'href' => '/categories'],
+        ['name' => 'Alternatives', 'href' => '/alternatives'],
+        ['name' => 'Compare', 'href' => '/compare'],
+        ['name' => 'Blog', 'href' => '/blog'],
+        ['name' => 'Software finder', 'href' => '/finder'],
+    ];
+
+    private const LEGACY_NAV = [
+        ['name' => 'Launches', 'href' => '/launches'],
+        ['name' => 'Collections', 'href' => '/collections'],
+        ['name' => 'Forum', 'href' => '/forum'],
+        ['name' => 'Deals', 'href' => '/deals'],
+        ['name' => 'Free tools', 'href' => '/tools'],
+    ];
 
     /** The tools listed on /tools (freeTools in resources/js/lib/toolsApi.ts). */
     private const TOOLS = [
@@ -38,8 +59,7 @@ final class PageFallback
 
         $heading = match ($component) {
             'Products/Show', 'Launches/Show' => $get('product.name'),
-            'Products/Alternatives' => 'Best '.$get('product.name').' Alternatives',
-            'Products/AlternativeToTool' => 'Best '.$get('tool.name').' Alternatives ('.now()->year.')',
+            'Products/Alternatives' => $get('tool.name').' alternatives',
             'Categories/Show' => $get('category.name'),
             'Collections/Show' => $get('collection.name'),
             'Compare/Show' => implode(' vs ', array_column((array) $get('products'), 'name')),
@@ -56,7 +76,8 @@ final class PageFallback
         }
 
         $intro = match ($component) {
-            'Products/Show', 'Products/Alternatives' => $get('product.tagline'),
+            'Products/Show' => $get('product.tagline'),
+            'Compare/Show' => $get('review.summary') ?? $get('seo_meta.description'),
             'Launches/Show' => $get('launch.tagline'),
             'Categories/Show' => $get('category.description'),
             'Collections/Show' => $get('collection.description'),
@@ -67,7 +88,8 @@ final class PageFallback
             default => $get('seo_meta.description'),
         };
         $text = match ($component) {
-            'Products/Show' => [$get('product.description'), ...array_map(fn ($f) => trim(($f['title'] ?? '').(filled($f['description'] ?? null) ? ': '.$f['description'] : '')), (array) $get('product.features'))],
+            'Products/Show' => [$get('product.description'), ...array_map(fn ($f) => trim(($f['title'] ?? '').(filled($f['description'] ?? null) ? ': '.$f['description'] : '')), (array) $get('product.features')), ...self::evidence((array) $get('product'))],
+            'Compare/Show' => array_merge(...array_map(fn ($p) => self::evidence($p, $p['name'].': '), array_values((array) $get('products')))),
             'Launches/Show' => [$get('launch.description')],
             default => [],
         };
@@ -85,9 +107,21 @@ final class PageFallback
             'html' => $html,
             'links' => self::links($component, $get),
             'groups' => self::groups($component, $get),
-            'nav' => self::named((array) $get('cms.nav_pages')),
+            'nav' => self::named([...self::NAV, ...(LegacySections::enabled() ? self::LEGACY_NAV : []), ...(array) $get('cms.nav_pages')]),
             'footer' => self::footer((array) $get('cms.footer_pages')),
         ];
+    }
+
+    /** Sourced prices, checked facts and the editors' view, one line each. @return list<string> */
+    private static function evidence(array $product, string $prefix = ''): array
+    {
+        $rows = ListingData::diff([], [
+            'pricing_rules' => array_filter($product['pricing_rules'] ?? [], fn ($r) => filled($r['source_url']) && filled($r['checked_at'])),
+            'facts' => (array) ($product['facts'] ?? []),
+            'editorial' => $product['editorial'] ?? null,
+        ]);
+
+        return array_map(fn (array $r) => "{$prefix}{$r['label']}: {$r['after']}", $rows);
     }
 
     /** Stored HTML or Markdown as safe HTML. The page title is the only <h1>, so headings in the text start at <h2>. */
@@ -111,10 +145,14 @@ final class PageFallback
         $groups = match ($component) {
             'Home' => [
                 'Categories' => self::named((array) $get('feed.categories'), '/categories/'),
-                'More' => [['name' => 'Sponsor the newsletter', 'url' => '/newsletter/sponsor']],
+                'Popular comparisons' => self::named((array) $get('comparisons')),
+                'Discover alternatives' => self::named((array) $get('alternatives'), '/alternatives/', ' alternatives'),
+                'Guides' => self::named(array_map(fn ($p) => ['name' => $p['title'], 'slug' => $p['slug']], (array) $get('posts')), '/blog/'),
+                'More' => LegacySections::enabled() ? [['name' => 'Sponsor the newsletter', 'url' => '/newsletter/sponsor']] : [],
             ],
             'Products/AlternativesIndex' => ['Alternatives by tool' => self::named((array) $get('tools'), '/alternatives/', ' alternatives')],
-            'Products/AlternativeToTool' => ['Related alternatives' => self::named((array) $get('related_tools'), '/alternatives/', ' alternatives')],
+            'Compare/Index' => ['Reviewed by our editors' => self::named((array) $get('comparisons'))],
+            'Products/Alternatives' => ['Related alternatives' => self::named((array) $get('related_tools'), '/alternatives/', ' alternatives')],
             'Products/Show' => ['Alternative to' => self::named([
                 ...(array) $get('product.alternative_links'),
                 ...($get('product.tool_page') ? [['name' => 'Best '.$get('product.name').' alternatives', 'slug' => $get('product.tool_page')]] : []),
@@ -124,7 +162,6 @@ final class PageFallback
         };
 
         $list = match ($component) {
-            'Home' => 'listing',
             'Products/Index', 'Categories/Show', 'Products/AlternativesIndex' => 'products',
             'Products/Deals' => 'deals',
             'Launches/Index' => 'launches',
@@ -179,15 +216,15 @@ final class PageFallback
     private static function links(string $component, callable $get): array
     {
         [$items, $base] = match ($component) {
-            'Home' => [$get('listing.data'), '/products/'],
-            'Products/Index', 'Categories/Show', 'Collections/Show', 'Compare/Index', 'Compare/Show', 'Users/Show' => [$get('products.data') ?? $get('products'), '/products/'],
-            'Products/AlternativesIndex' => [array_map(fn ($p) => ['href' => "/products/{$p['slug']}/alternatives"] + $p, (array) $get('products.data')), ''],
-            'Products/Alternatives', 'Products/AlternativeToTool' => [$get('alternatives'), '/products/'],
-            'Products/Deals' => [$get('deals.data'), '/products/'],
-            'Products/Show' => [[...array_map(fn ($c) => ['name' => $c['name'], 'href' => '/categories/'.$c['slug']], (array) $get('product.categories')), ...(array) $get('similar')], '/products/'],
+            'Home' => [[...(array) $get('feed.featured'), ...(array) $get('feed.recent')], '/software/'],
+            'Products/Index', 'Categories/Show', 'Collections/Show', 'Compare/Index', 'Compare/Show', 'Users/Show' => [$get('products.data') ?? $get('products'), '/software/'],
+            'Products/AlternativesIndex' => [array_map(fn ($p) => ['href' => "/alternatives/{$p['slug']}"] + $p, (array) $get('products.data')), ''],
+            'Products/Alternatives' => [$get('alternatives'), '/software/'],
+            'Products/Deals' => [$get('deals.data'), '/software/'],
+            'Products/Show' => [[...array_map(fn ($c) => ['name' => $c['name'], 'href' => '/categories/'.$c['slug']], (array) $get('product.categories')), ...(array) $get('similar')], '/software/'],
             'Tools/Index' => [self::TOOLS, ''],
             'Launches/Index' => [array_map(fn ($l) => ['slug' => $l['slug'], 'name' => $l['product']['name'] ?? '', 'tagline' => $l['tagline'] ?? ''], (array) $get('launches.data')), '/launches/'],
-            'Launches/Show' => [[$get('product')], '/products/'],
+            'Launches/Show' => [[$get('product')], '/software/'],
             'Categories/Index' => [$get('categories'), '/categories/'],
             'Collections/Index' => [$get('collections.data'), '/collections/'],
             'Blog/Index' => [array_filter([$get('featured'), ...(array) $get('posts.data')]), '/blog/'],

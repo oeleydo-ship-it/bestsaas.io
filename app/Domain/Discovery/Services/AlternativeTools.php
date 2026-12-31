@@ -4,7 +4,9 @@ namespace App\Domain\Discovery\Services;
 
 use App\Domain\Catalog\Enums\ProductStatus;
 use App\Domain\Catalog\Models\Product;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /**
@@ -56,6 +58,25 @@ final class AlternativeTools
         uasort($tools, fn (array $a, array $b) => strnatcasecmp($a['name'], $b['name']) ?: strcmp($a['slug'], $b['slug']));
 
         return $tools;
+    }
+
+    /**
+     * Published products an editor picked alternatives for: their pages are worth indexing too.
+     *
+     * @return array<string, array{name: string, slug: string, lastmod: ?string}> keyed by slug, A-Z
+     */
+    public static function curated(): array
+    {
+        $public = ProductStatus::Published->value;
+
+        return DB::table('product_alternatives as pa')
+            ->join('products as p', 'p.id', '=', 'pa.product_id')
+            ->join('products as alt', 'alt.id', '=', 'pa.alternative_product_id')
+            ->where('p.status', $public)->whereNull('p.deleted_at')->where('alt.status', $public)->whereNull('alt.deleted_at')
+            ->groupBy('p.id', 'p.name', 'p.slug')->orderBy('p.name')->orderBy('p.id')
+            ->get(['p.name', 'p.slug', DB::raw('max(pa.updated_at) as changed_at')])
+            ->mapWithKeys(fn ($row) => [$row->slug => ['name' => $row->name, 'slug' => $row->slug, 'lastmod' => $row->changed_at ? Carbon::parse($row->changed_at)->toAtomString() : null]])
+            ->all();
     }
 
     /**

@@ -1,7 +1,6 @@
 import { Link, usePage } from '@inertiajs/react';
-import { Rocket } from 'lucide-react';
 
-export const appName = import.meta.env.VITE_APP_NAME || 'AI Directory';
+export const appName = import.meta.env.VITE_APP_NAME || 'BestSaaS';
 
 export interface PublicBrandingSettings {
     app_name?: string;
@@ -26,7 +25,7 @@ export function useBranding(): { name: string; tagline: string; logoUrl: string 
 
     const tagline = typeof settings?.app_tagline === 'string' && settings.app_tagline.trim() !== ''
         ? settings.app_tagline.trim()
-        : 'The curated directory of AI and SaaS products, reviewed by people who use them.';
+        : 'Discover Better Software.';
 
     const logoUrl = typeof settings?.app_logo_url === 'string' && settings.app_logo_url.trim() !== ''
         ? settings.app_logo_url.trim()
@@ -61,10 +60,13 @@ export function Logo() {
     return (
         <Link
             href="/"
-            className="flex shrink-0 items-center gap-2 rounded-md text-[15px] font-bold tracking-tight text-foreground"
+            className="flex shrink-0 items-center gap-2 rounded-md text-lg font-bold tracking-tight text-foreground"
             aria-label={`${name} home`}
         >
-            <Rocket className="h-5 w-5 text-primary" aria-hidden="true" />
+            <svg viewBox="0 0 28 28" className="h-7 w-7 shrink-0" aria-hidden="true">
+                <rect width="28" height="28" rx="7" className="fill-primary" />
+                <path d="M8 14.5l4 4 8-9" fill="none" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className="stroke-primary-foreground" />
+            </svg>
             <span>{name}</span>
         </Link>
     );

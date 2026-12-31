@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Domain\Catalog\Models\Category;
 use App\Domain\Catalog\Queries\ProductDirectoryQuery;
 use App\Support\Seo\PageTitle;
+use App\Support\Seo\SeoData;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -45,14 +46,16 @@ class CategoryController extends Controller
         // The fixed category itself does not make the page "filtered".
         // An empty category is a thin page too.
         $props['seo']['noindex'] = array_diff_key($filters, ['category' => 1]) !== [] || $sort !== 'recent'
-            || $props['products']->currentPage() > 1 || $props['products']->total() === 0;
-        $props['seo']['title'] = PageTitle::fit("Best {$category->name} software");
-        $props['seo']['description'] = $category->description ?: "Compare the best {$category->name} tools: features, pricing and community reviews.";
+            || $props['products']->total() === 0;
+        $props['seo']['title'] = PageTitle::fit("{$category->name}: compare features and pricing");
+        $props['seo']['description'] = $category->description ?: "Browse {$category->name} listings with pricing, features and user reviews, and compare them side by side.";
         $props['seo']['breadcrumbs'] = [
             ['name' => 'Home', 'url' => '/'],
             ['name' => 'Categories', 'url' => '/categories'],
             ['name' => $category->name, 'url' => '/categories/'.$category->slug],
         ];
+
+        $props['seo'] = SeoData::page($props['seo'], $props['products']);
 
         // SaaSHub-style intro: the most upvoted published products in this category.
         $top = $category->products()

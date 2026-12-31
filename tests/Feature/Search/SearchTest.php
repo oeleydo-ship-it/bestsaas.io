@@ -377,7 +377,7 @@ it('derives popular searches from the last 30 days with results, only when there
     $mk('noresults', 0);
     $mk('stale', 5, now()->subDays(40));
     expect(SearchLogger::popular())->toBe([]);
-    $this->get('/')->assertInertia(fn (Assert $p) => $p->where('popularSearches', ['AI writing', 'Project management', 'Design tools', 'Analytics', 'Developer tools']));
+    $this->get('/')->assertInertia(fn (Assert $p) => $p->where('popularSearches', SearchLogger::DEFAULT_POPULAR));
 
     Cache::flush();
     $mk('epsilon', 2);

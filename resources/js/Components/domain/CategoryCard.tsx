@@ -13,7 +13,7 @@ export interface CategoryCardData {
 
 export function CategoryCard({ category }: { category: CategoryCardData }) {
     return (
-        <Card className="relative flex h-full gap-3 p-4 transition-shadow hover:shadow-md">
+        <Card className="relative flex h-full gap-3 p-4 transition-colors hover:border-primary">
             <div aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-primary-soft text-primary">
                 <CategoryIcon name={category.icon} className="h-5 w-5" />
             </div>
@@ -24,7 +24,7 @@ export function CategoryCard({ category }: { category: CategoryCardData }) {
                     </Link>
                 </h3>
                 {category.description && <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{category.description}</p>}
-                <p className="mt-2 text-xs text-muted-foreground">
+                <p className="mt-2 text-sm text-muted-foreground">
                     {category.products_count} {category.products_count === 1 ? 'product' : 'products'}
                 </p>
             </div>

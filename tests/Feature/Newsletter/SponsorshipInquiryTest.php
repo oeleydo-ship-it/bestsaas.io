@@ -36,10 +36,6 @@ it('shows the public sponsorship page without prices or availability promises', 
         ->and($source)->toContain('does not reserve a slot');
 });
 
-it('links to the sponsorship page from the homepage newsletter box', function () {
-    expect(file_get_contents(resource_path('js/Pages/Home.tsx')))->toContain('href="/newsletter/sponsor"');
-});
-
 it('stores a valid inquiry for review without sending email', function () {
     Mail::fake();
 

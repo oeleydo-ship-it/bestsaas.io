@@ -12,7 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Threaded product discussion comments on /products/{slug}:
+ * Threaded product discussion comments on /software/{slug}:
  * post root comments, post nested replies, upvote/un-upvote, and delete.
  */
 class ProductCommentController extends Controller

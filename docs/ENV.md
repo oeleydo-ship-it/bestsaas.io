@@ -8,11 +8,13 @@ Note: docker compose does not inject `.env` into the PHP containers; Laravel rea
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `APP_NAME` | `"AI SaaS Directory"` | Application display name (also used for mail from-name and VITE_APP_NAME). |
+| `APP_NAME` | `"BestSaaS"` | Application display name (also used for mail from-name and VITE_APP_NAME). |
 | `APP_ENV` | `local` | Runtime environment (`local`, `testing`, `production`). |
 | `APP_KEY` | `` | Encryption key. Generate with `php artisan key:generate`; never commit. |
 | `APP_DEBUG` | `true` | Show detailed errors. Must be `false` in production. |
 | `APP_URL` | `http://localhost:8000` | Public base URL of the app. |
+| `LEGACY_SECTIONS` | `false` | Turns on the inherited forum, launches, votes, deals and website tools. Off for BestSaaS. |
+| `LOAD_POPULAR_PRODUCTS` | `true` in production, else `false` | Loads the popular SaaS catalogue on `migrate` and in `ProductionSeeder`. Set `false` to launch with an empty directory. |
 | `APP_LOCALE` | `en` | Default locale. |
 | `APP_FALLBACK_LOCALE` | `en` | Fallback locale. |
 | `APP_FAKER_LOCALE` | `en_US` | Locale used by Faker factories/seeders. |
@@ -25,7 +27,7 @@ Note: docker compose does not inject `.env` into the PHP containers; Laravel rea
 | `DB_CONNECTION` | `pgsql` | Database driver. PostgreSQL (`pgsql`) is the source of truth. |
 | `DB_HOST` | `postgres` | Postgres host (docker service `postgres`). |
 | `DB_PORT` | `5432` | Postgres port inside the network. |
-| `DB_DATABASE` | `aidirectory` | Database name. Tests use `<DB_DATABASE>_test` (created by `docker/postgres/init`). |
+| `DB_DATABASE` | `bestsaas` | Database name. Tests use `<DB_DATABASE>_test` (created by `docker/postgres/init`). |
 | `DB_USERNAME` | `aidirectory` | Postgres user (also seeds the postgres container). |
 | `DB_PASSWORD` | `secret` | Postgres password (also seeds the postgres container). Change outside dev. |
 | `SESSION_DRIVER` | `redis` | Session store (`redis`). |

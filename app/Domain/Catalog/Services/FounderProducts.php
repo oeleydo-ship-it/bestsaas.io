@@ -34,7 +34,7 @@ final class FounderProducts
             /** @var Product $p */
             $card = [
                 'name' => $p->name,
-                'href' => '/products/'.$p->slug,
+                'href' => '/software/'.$p->slug,
                 'tagline' => $p->tagline,
                 'logo_url' => ProductCardPresenter::logoUrl($p->logo_path),
             ];

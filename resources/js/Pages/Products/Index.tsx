@@ -17,12 +17,12 @@ export default function Index(props: {
 }) {
     return (
         <PublicLayout>
-            <Head title="Browse AI and SaaS products" />
-            <div className="mx-auto w-full max-w-[1440px] px-4 py-10 sm:px-6 lg:px-8 xl:px-10">
-                <h1 className="mb-6 text-3xl font-semibold tracking-tight">Browse products</h1>
-                <RecentlyViewed className="mb-6" />
+            <Head title={props.seo.title} />
+            <div className="mx-auto w-full max-w-[1280px] px-4 py-10 sm:px-6 lg:px-8">
+                <h1 className="mb-6 text-3xl font-bold tracking-tight">Browse software</h1>
                 <SponsoredSlot items={props.sponsored} className="mb-6" />
-                <ProductListing {...props} action="/products" />
+                <ProductListing {...props} action="/software" />
+                <RecentlyViewed className="mt-12 border-t border-border pt-8" />
             </div>
         </PublicLayout>
     );

@@ -96,7 +96,7 @@ it('reviews show the one public name and never the account name; the fallback no
         writeReview($u, $p);
     }
 
-    $response = $this->get('/products/'.$p->slug);
+    $response = $this->get('/software/'.$p->slug);
     $response->assertInertia(fn (Assert $page) => $page->where('reviews.data', fn ($rows) => collect($rows)->pluck('author')->sort()->values()->all() === ['Member', 'Named Display', 'plain_user']));
     expect($response->getContent())->not->toContain('Secret Legal Name')->not->toContain('Another Legal Name')->not->toContain('No Profile Legal');
 });
@@ -150,7 +150,7 @@ it('deleting an account anonymises reviews and keeps rating, text and aggregates
         ->and($review->body)->toBe('A thoughtful review body text.')->and($review->owner_response)->toBe('Thanks!');
     expect($p->fresh()->only(['rating_avg', 'reviews_count', 'weighted_rating']))->toEqual($before);
 
-    $this->get('/products/'.$p->slug)->assertInertia(fn (Assert $page) => $page
+    $this->get('/software/'.$p->slug)->assertInertia(fn (Assert $page) => $page
         ->where('reviews.data', fn ($rows) => collect($rows)->pluck('author')->contains('Deleted user') && ! collect($rows)->pluck('author_username')->filter()->contains('jane_doe')));
     $this->get('/u/jane_doe')->assertNotFound();
 });

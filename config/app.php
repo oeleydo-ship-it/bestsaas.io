@@ -13,6 +13,11 @@ return [
     |
     */
 
+    /*
+     | The popular SaaS catalogue (PopularSaasSeeder) loads on deploy in production. Elsewhere only when asked for.
+     */
+    'load_popular_products' => (bool) env('LOAD_POPULAR_PRODUCTS', env('APP_ENV', 'production') === 'production'),
+
     'name' => env('APP_NAME', 'Laravel'),
 
     /*

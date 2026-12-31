@@ -6,6 +6,7 @@ use App\Domain\Content\Models\BlogCategory;
 use App\Domain\Content\Models\BlogPost;
 use App\Domain\Content\Models\BlogTag;
 use App\Support\Seo\PageTitle;
+use App\Support\Seo\SeoData;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
@@ -60,12 +61,13 @@ class BlogController extends Controller
             'tags' => BlogTag::query()->withCount(['posts' => fn ($q) => $q->where('status', 'published')])->whereHas('posts', fn ($q) => $q->where('status', 'published'))
                 ->orderByDesc('posts_count')->orderBy('name')->limit(20)->get()->map(fn (BlogTag $t) => ['name' => $t->name, 'slug' => $t->slug])->all(),
             // Category pages are real landing pages; thin tag and empty pages stay out of the index.
-            'seo' => array_filter([
-                'title' => match (true) { $category !== '' => PageTitle::fit("{$category} articles and guides"), $tagName !== null => "Articles tagged {$tagName}", default => 'Blog: AI & SaaS Guides and Comparisons' },
+            'seo' => SeoData::page(array_filter([
+                'title' => match (true) { $category !== '' => PageTitle::fit("{$category} articles and guides"), $tagName !== null => "Articles tagged {$tagName}", default => 'Blog: Software Guides and Comparisons' },
                 'description' => ($category !== '' ? BlogCategory::query()->where('name', $category)->value('description') : null)
                     ?: ($category !== '' ? "Guides and articles about {$category} from the ".config('app.name').' blog.' : 'Guides, comparisons and product insights from the '.config('app.name').' blog.'),
                 'noindex' => $search !== '' || $tag !== '' || ($category !== '' && $posts->total() === 0) ?: null,
-            ]),
+                'canonical' => url('/blog').($category !== '' ? '?'.http_build_query(['category' => $category]) : ''),
+            ]), $posts),
         ]);
     }
 

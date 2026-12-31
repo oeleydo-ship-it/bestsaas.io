@@ -52,7 +52,7 @@ it('tracks real page views and outbound clicks and ranks products deterministica
     ]);
 
     // Visiting product detail increments real views_count
-    $this->get('/products/low-engagement-tool')->assertOk();
+    $this->get('/software/low-engagement-tool')->assertOk();
     $low->refresh();
     expect((int) $low->views_count)->toBe(3);
 
@@ -62,7 +62,7 @@ it('tracks real page views and outbound clicks and ranks products deterministica
     expect((int) $low->outbound_clicks_count)->toBe(1);
 
     // Repeated visits from the same visitor are deduplicated
-    $this->get('/products/low-engagement-tool')->assertOk();
+    $this->get('/software/low-engagement-tool')->assertOk();
     $low->refresh();
     expect((int) $low->views_count)->toBe(3);
 });

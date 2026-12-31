@@ -42,7 +42,7 @@ final class SeoAnalyzer
         $firstParagraph = strtolower(mb_substr($plain, 0, 500).' '.$excerpt);
 
         $hasHeadings = (bool) preg_match('/^#{2,3}\s+.+/m', $content) || (bool) preg_match('/<h[23]\b/i', $content);
-        $hasInternalLinks = (bool) preg_match('#(/products/|/categories/|/launches|/blog)#i', $content);
+        $hasInternalLinks = (bool) preg_match('#(/software/|/categories/|/launches|/blog)#i', $content);
         $hasImage = trim((string) ($data['cover_image_url'] ?? '')) !== '' || trim((string) ($data['og_image_url'] ?? '')) !== '';
         $hasFaq = is_array($data['faq_schema'] ?? null) && count($data['faq_schema']) >= 2;
 
@@ -101,7 +101,7 @@ final class SeoAnalyzer
                 'key' => 'internal_links',
                 'label' => 'Internal links to directory products/categories',
                 'passed' => $hasInternalLinks,
-                'tip' => 'Link to /products/... or /categories/... to boost crawl depth & conversions.',
+                'tip' => 'Link to /software/... or /categories/... to boost crawl depth & conversions.',
             ],
             [
                 'key' => 'rich_media_or_faq',

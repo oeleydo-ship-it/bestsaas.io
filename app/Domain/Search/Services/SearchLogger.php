@@ -20,7 +20,7 @@ class SearchLogger
 
     public const RECENT_LIMIT = 8;
 
-    public const DEFAULT_POPULAR = ['AI writing', 'Project management', 'Design tools', 'Analytics', 'Developer tools'];
+    public const DEFAULT_POPULAR = ['CRM Software', 'AI Writing Tools', 'Project Management', 'SEO Tools', 'Marketing Automation'];
 
     public static function normalize(string $q): string
     {

@@ -13,9 +13,9 @@ use Illuminate\Support\Str;
 
 /**
  * Phase 3 Viral Distribution endpoints:
- * - GET /badge/{slug}.svg      -> Live embeddable "Featured on NewMicroSaaS" SVG badge with upvote count
+ * - GET /badge/{slug}.svg      -> Live embeddable "Featured on BestSaaS" SVG badge with upvote count
  * - GET /og/products/{slug}.png -> Dynamic 1200x630 OpenGraph launch share card
- * - POST /products/{slug}/verify-backlink -> Verifies homepage backlink & upgrades link to dofollow
+ * - POST /software/{slug}/verify-backlink -> Verifies homepage backlink & upgrades link to dofollow
  */
 class ProductBadgeController extends Controller
 {
@@ -26,7 +26,7 @@ class ProductBadgeController extends Controller
             ->where('status', ProductStatus::Published->value)
             ->firstOrFail(['id', 'name', 'slug', 'votes_count']);
 
-        $appName = htmlspecialchars((string) config('app.name', 'NewMicroSaaS'), ENT_XML1 | ENT_QUOTES, 'UTF-8');
+        $appName = htmlspecialchars((string) config('app.name', 'BestSaaS'), ENT_XML1 | ENT_QUOTES, 'UTF-8');
         $votes = number_format((int) $product->votes_count);
 
         $svg = <<<SVG
@@ -56,9 +56,9 @@ SVG;
             ->where('status', ProductStatus::Published->value)
             ->firstOrFail(['id', 'name', 'slug', 'tagline', 'votes_count', 'pricing_model']);
 
-        $appName = (string) config('app.name', 'NewMicroSaaS');
+        $appName = (string) config('app.name', 'BestSaaS');
         $name = Str::limit((string) $product->name, 42, '...');
-        $tagline = Str::limit((string) ($product->tagline ?: 'Discover indie micro-SaaS tools'), 95, '...');
+        $tagline = Str::limit((string) ($product->tagline ?: 'Discover Better Software.'), 95, '...');
         $votes = (int) $product->votes_count;
 
         if (function_exists('imagecreatetruecolor')) {
@@ -91,7 +91,7 @@ SVG;
             imagestring($im, 5, 130, 445, "UPVOTES: {$votes}", $white);
 
             // Footer URL
-            imagestring($im, 4, 100, 525, parse_url(url('/'), PHP_URL_HOST)."/products/{$product->slug}", $muted);
+            imagestring($im, 4, 100, 525, parse_url(url('/'), PHP_URL_HOST)."/software/{$product->slug}", $muted);
 
             ob_start();
             imagepng($im);
@@ -131,7 +131,6 @@ SVG;
 
         $expectedHosts = array_filter([
             strtolower((string) parse_url((string) config('app.url'), PHP_URL_HOST)),
-            'newmicrosaas.com',
         ]);
 
         try {

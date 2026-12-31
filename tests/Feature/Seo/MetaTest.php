@@ -11,34 +11,34 @@ it('provides title, description, canonical and OpenGraph metadata on product pag
         'tagline' => 'Fast workflow automation for teams',
     ]);
 
-    $this->get('/products/orbit-ai')
+    $this->get('/software/orbit-ai')
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->component('Products/Show')
             ->where('seo.title', 'Orbit AI — Fast workflow automation for teams')
             ->where('seo.description', 'Fast workflow automation for teams')
-            ->where('seo.canonical', url('/products/orbit-ai'))
+            ->where('seo.canonical', url('/software/orbit-ai'))
             ->where('seo.noindex', false)
             ->where('seo.og.title', 'Orbit AI — Fast workflow automation for teams')
             ->where('seo.og.description', 'Fast workflow automation for teams')
-            ->where('seo.og.url', url('/products/orbit-ai'))
+            ->where('seo.og.url', url('/software/orbit-ai'))
             ->where('seo.og.type', 'website'));
 });
 
 it('marks filtered or sorted directory URLs as noindex,follow with canonical to base URL', function () {
-    $this->get('/products')
+    $this->get('/software')
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->where('seo.noindex', false)
             ->where('seo.robots', 'index,follow')
-            ->where('seo.canonical', url('/products')));
+            ->where('seo.canonical', url('/software')));
 
-    $this->get('/products?pricing=free&sort=popular')
+    $this->get('/software?pricing=free&sort=popular')
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->where('seo.noindex', true)
             ->where('seo.robots', 'noindex,follow')
-            ->where('seo.canonical', url('/products')));
+            ->where('seo.canonical', url('/software')));
 });
 
 it('301-redirects a merged product slug to the surviving product', function () {
@@ -47,9 +47,9 @@ it('301-redirects a merged product slug to the surviving product', function () {
 
     app(MergeProducts::class)->handle(roleUser('admin'), $keep, $drop);
 
-    $this->get('/products/old-duplicate-tool')
+    $this->get('/software/old-duplicate-tool')
         ->assertStatus(301)
-        ->assertRedirect('/products/surviving-tool');
+        ->assertRedirect('/software/surviving-tool');
 });
 
 it('serves robots.txt with Sitemap directive and renders custom 404 page for missing web routes', function () {

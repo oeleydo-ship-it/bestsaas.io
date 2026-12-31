@@ -5,6 +5,9 @@ namespace App\Http\Controllers;
 use App\Domain\Catalog\Enums\ProductStatus;
 use App\Domain\Catalog\Models\Product;
 use App\Domain\Catalog\Presenters\ProductCardPresenter;
+use App\Domain\Catalog\Support\Needs;
+use App\Domain\Community\Services\ViewerVotes;
+use App\Domain\Discovery\Models\Comparison;
 use App\Support\Seo\PageTitle;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -17,34 +20,10 @@ use Inertia\Response;
  */
 class ComparisonController extends Controller
 {
-    public function index(Request $request): Response
+    public function index(Request $request): Response|RedirectResponse
     {
-        $idsParam = trim((string) $request->query('ids', ''));
-        if ($idsParam !== '') {
-            $ids = array_values(array_unique(array_filter(
-                array_map('intval', explode(',', $idsParam)),
-                static fn (int $id): bool => $id > 0
-            )));
-            $ids = array_slice($ids, 0, 3);
-
-            if (count($ids) >= 2) {
-                $selected = Product::query()
-                    ->whereIn('id', $ids)
-                    ->where('status', ProductStatus::Published->value)
-                    ->with(['categories:id,name,slug', 'tags:id,name,slug', 'features:id,product_id,title,description'])
-                    ->get()
-                    ->sortBy(fn (Product $p) => array_search($p->id, $ids, true))
-                    ->values();
-
-                if ($selected->count() >= 2) {
-                    $ordered = $selected->map(fn (Product $p) => $this->formatForCompare($p))->all();
-
-                    return Inertia::render('Compare/Show', [
-                        'products' => $ordered,
-                        'seo' => self::compareSeo($ordered) + ['canonical' => url('/compare?ids='.implode(',', $selected->pluck('id')->all()))],
-                    ]);
-                }
-            }
+        if (($slugs = $this->requestedSlugs($request)) !== []) {
+            return redirect()->route('compare.show', ['slugs' => implode('-vs-', $slugs)]);
         }
 
         $products = Product::query()
@@ -66,7 +45,29 @@ class ComparisonController extends Controller
         return Inertia::render('Compare/Index', [
             'products' => $products,
             'max_products' => (int) config('discovery.compare.max', 4),
+            'comparisons' => Comparison::query()->public()->with(['productA:id,name,slug', 'productB:id,name,slug'])->latest('published_at')->limit(48)->get()->map->link()->all(),
         ]);
+    }
+
+    /**
+     * The products named by ?slugs[]=a&slugs[]=b (the shortlist form without JavaScript) or ?ids=1,2 (listing pages), in
+     * canonical order. Empty when fewer than two are published.
+     *
+     * @return list<string>
+     */
+    private function requestedSlugs(Request $request): array
+    {
+        $slugs = array_filter((array) $request->query('slugs', []), 'is_string');
+        $ids = is_string($request->query('ids')) ? array_filter(explode(',', $request->query('ids')), fn ($id) => preg_match('/^\d{1,9}$/', $id)) : [];
+        if ($slugs === [] && $ids === []) {
+            return [];
+        }
+        $found = Product::query()->where('status', ProductStatus::Published->value)
+            ->where(fn ($q) => $q->whereIn('slug', $slugs)->orWhereIn('id', $ids))
+            ->limit((int) config('discovery.compare.max', 4))->pluck('slug')->all();
+        sort($found, SORT_STRING);
+
+        return count($found) >= (int) config('discovery.compare.min', 2) ? $found : [];
     }
 
     public function show(Request $request, string $slugs): Response|RedirectResponse
@@ -95,7 +96,7 @@ class ComparisonController extends Controller
         $products = Product::query()
             ->whereIn('slug', $canonicalSlugs)
             ->where('status', ProductStatus::Published->value)
-            ->with(['categories:id,name,slug', 'tags:id,name,slug', 'features:id,product_id,title,description'])
+            ->with(['categories:id,name,slug', 'tags:id,name,slug', 'features:id,product_id,title,description', 'pricingRules', 'facts'])
             ->get()
             ->keyBy('slug');
 
@@ -105,9 +106,17 @@ class ComparisonController extends Controller
 
         $ordered = collect($canonicalSlugs)->map(fn (string $slug) => $this->formatForCompare($products->get($slug)))->values()->all();
 
+        $saved = ViewerVotes::bookmarkedAmong($request->user(), $products->pluck('id')->all());
+        $ordered = array_map(fn (array $p) => $p + ['viewer_bookmarked' => isset($saved[$p['id']])], $ordered);
+
+        $review = $products->count() === 2 ? Comparison::forPair(...$products->pluck('id')->all()) : null;
+
         return Inertia::render('Compare/Show', [
             'products' => $ordered,
-            'seo' => self::compareSeo($ordered) + ['canonical' => url("/compare/{$canonicalParam}")],
+            'need_groups' => Needs::groups(),
+            'review' => $review ? ['summary' => $review->summary, 'updated_at' => $review->updated_at->toDateString()] : null,
+            // Any pair can be compared, but only reviewed ones have text of their own worth indexing.
+            'seo' => self::compareSeo($ordered) + ['canonical' => url("/compare/{$canonicalParam}"), 'noindex' => $review === null],
         ]);
     }
 
@@ -132,11 +141,13 @@ class ComparisonController extends Controller
             'id' => $p->id,
             'name' => $p->name,
             'slug' => $p->slug,
-            'tagline' => $p->tagline ?? 'Unknown',
+            'tagline' => $p->tagline,
             'logo_url' => ProductCardPresenter::logoUrl($p->logo_path),
             'website_url' => ProductCardPresenter::safeUrl($p->website_url),
             'pricing_model' => $pricing !== null && $pricing !== '' && strtolower($pricing) !== 'unknown' ? $pricing : 'Unknown',
             'starting_price' => $p->starting_price,
+            'pricing_rules' => $p->pricingRules->map->toEstimatorRule()->values()->all(),
+            'facts' => (object) $p->facts->keyBy('key')->map->present()->all(),
             'has_free_tier' => in_array(strtolower((string) $pricing), ['free', 'freemium'], true),
             'tech_stack' => array_values(array_filter((array) ($p->tech_stack ?? []))),
             'indie_tags' => array_values(array_filter((array) ($p->indie_tags ?? []))),

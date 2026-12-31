@@ -1,5 +1,20 @@
 # Search (Laravel Scout + Meilisearch)
 
+## Is Meilisearch needed?
+
+Not at launch. Measured on 2026-12-31 on the local PostgreSQL 16 with 20,000 made-up products, while tests were running:
+
+| Query | Time |
+|---|---|
+| `ILIKE` on name and tagline | 208 ms |
+| `ILIKE` on name, tagline and description | 828 ms |
+| Full-text search with a GIN index, same columns | 6 ms |
+| Full-text search, ranked, a query matching many rows | 48 ms |
+
+Full-text search also finds "boards" for "board", and supports word beginnings. It does not forgive typing errors;
+Meilisearch does. Today the site searches through Scout: with `SCOUT_DRIVER=collection` it filters in PHP, which suits a few
+hundred products. Before the catalogue reaches the thousands, either add an indexed `tsvector` column or run Meilisearch.
+
 ## Behaviour
 
 - Only `Published`, non-deleted products are indexed (`Product::shouldBeSearchable()`). Unpublishing, suspending or soft-deleting removes the document; restoring/publishing adds it back.

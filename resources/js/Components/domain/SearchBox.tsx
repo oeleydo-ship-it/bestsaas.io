@@ -149,7 +149,7 @@ export function SearchBox({
     const choose = (o: Option) => {
         if (o.kind === 'product') {
             setOpen(false);
-            router.visit(`/products/${encodeURIComponent(o.suggestion.slug)}`);
+            router.visit(`/software/${encodeURIComponent(o.suggestion.slug)}`);
         } else {
             setValue(o.term);
             go(o.term);

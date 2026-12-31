@@ -29,7 +29,7 @@ function reviewBody(array $over = []): array
 
 function postReview(User $u, Product $p, array $over = [])
 {
-    return test()->actingAs($u)->postJson("/products/{$p->slug}/reviews", reviewBody($over));
+    return test()->actingAs($u)->postJson("/software/{$p->slug}/reviews", reviewBody($over));
 }
 
 function makeReview(Product $p, int $rating = 4, ?User $u = null): Review
@@ -101,7 +101,7 @@ it('unique constraint is soft-delete aware at the database level', function () {
 it('only published, non-deleted products accept reviews', function () {
     $u = User::factory()->create();
     foreach ([Product::factory()->create(), tap(Product::factory()->published()->create(), fn ($x) => $x->delete())] as $p) {
-        $this->actingAs($u)->postJson("/products/{$p->slug}/reviews", reviewBody())->assertNotFound();
+        $this->actingAs($u)->postJson("/software/{$p->slug}/reviews", reviewBody())->assertNotFound();
     }
     expect(Review::count())->toBe(0);
 });
@@ -118,8 +118,8 @@ it('owner and submitter cannot review their own product', function () {
 
 it('guests get 401, unverified users are redirected', function () {
     $p = reviewable();
-    $this->postJson("/products/{$p->slug}/reviews", reviewBody())->assertUnauthorized();
-    $this->actingAs(User::factory()->unverified()->create())->post("/products/{$p->slug}/reviews", reviewBody())->assertRedirect();
+    $this->postJson("/software/{$p->slug}/reviews", reviewBody())->assertUnauthorized();
+    $this->actingAs(User::factory()->unverified()->create())->post("/software/{$p->slug}/reviews", reviewBody())->assertRedirect();
     expect(Review::count())->toBe(0);
 });
 
@@ -270,7 +270,7 @@ it('product page lists reviews with pagination, viewer state and no hidden revie
     $viewer = User::factory()->create();
     $mine = makeReview($p, 3, $viewer);
 
-    $this->actingAs($viewer)->get("/products/{$p->slug}")->assertInertia(fn (Assert $page) => $page
+    $this->actingAs($viewer)->get("/software/{$p->slug}")->assertInertia(fn (Assert $page) => $page
         ->component('Products/Show')
         ->has('reviews.data', 10)
         ->where('reviews.total', 13)
@@ -278,7 +278,7 @@ it('product page lists reviews with pagination, viewer state and no hidden revie
         ->where('review_viewer.can_review', false)
         ->where('review_viewer.blocked', 'has_review'));
 
-    $this->get("/products/{$p->slug}?reviews_page=2")->assertInertia(fn (Assert $page) => $page
+    $this->get("/software/{$p->slug}?reviews_page=2")->assertInertia(fn (Assert $page) => $page
         ->has('reviews.data', 3)->where('reviews.current_page', 2));
 });
 
@@ -286,20 +286,20 @@ it('exposes review_viewer.can_review for eligible users and the owner flag', fun
     $owner = User::factory()->create();
     $p = reviewable(['owner_id' => $owner->id]);
 
-    $this->actingAs(User::factory()->create())->get("/products/{$p->slug}")->assertInertia(fn (Assert $a) => $a->where('review_viewer.can_review', true)->where('review_viewer.is_owner', false));
-    $this->actingAs($owner)->get("/products/{$p->slug}")->assertInertia(fn (Assert $a) => $a->where('review_viewer.can_review', false)->where('review_viewer.blocked', 'owner')->where('review_viewer.is_owner', true));
+    $this->actingAs(User::factory()->create())->get("/software/{$p->slug}")->assertInertia(fn (Assert $a) => $a->where('review_viewer.can_review', true)->where('review_viewer.is_owner', false));
+    $this->actingAs($owner)->get("/software/{$p->slug}")->assertInertia(fn (Assert $a) => $a->where('review_viewer.can_review', false)->where('review_viewer.blocked', 'owner')->where('review_viewer.is_owner', true));
 });
 
 it('emits no AggregateRating when there are no reviews and correct values otherwise [RF 5]', function () {
     $p = reviewable();
-    $this->get("/products/{$p->slug}")->assertInertia(fn (Assert $a) => $a
+    $this->get("/software/{$p->slug}")->assertInertia(fn (Assert $a) => $a
         ->where('structured_data.@type', 'SoftwareApplication')->missing('structured_data.aggregateRating'));
 
     makeReview($p, 5);
     makeReview($p, 4);
     app(\App\Domain\Community\Actions\RecalculateProductRating::class)->handle($p->id);
 
-    $this->get("/products/{$p->slug}")->assertInertia(fn (Assert $a) => $a
+    $this->get("/software/{$p->slug}")->assertInertia(fn (Assert $a) => $a
         ->where('structured_data.aggregateRating.ratingValue', 4.5)
         ->where('structured_data.aggregateRating.reviewCount', 2)
         ->where('structured_data.aggregateRating.bestRating', 5));
@@ -307,7 +307,7 @@ it('emits no AggregateRating when there are no reviews and correct values otherw
     // all reviews hidden -> omitted again
     Review::query()->update(['hidden_at' => now()]);
     app(\App\Domain\Community\Actions\RecalculateProductRating::class)->handle($p->id);
-    $this->get("/products/{$p->slug}")->assertInertia(fn (Assert $a) => $a->missing('structured_data.aggregateRating'));
+    $this->get("/software/{$p->slug}")->assertInertia(fn (Assert $a) => $a->missing('structured_data.aggregateRating'));
 });
 
 it('merge keeps the newest review of a user who reviewed both products and recalculates the target', function () {
@@ -390,7 +390,7 @@ it('parallel double-submit by one user creates exactly one review; the rest are 
     $p = reviewable();
 
     try {
-        $results = parallelReviewRequests(array_fill(0, 8, [$user->id, 'POST', "/products/{$p->slug}/reviews", reviewBody()]));
+        $results = parallelReviewRequests(array_fill(0, 8, [$user->id, 'POST', "/software/{$p->slug}/reviews", reviewBody()]));
 
         $created = collect($results)->filter(fn ($r) => str_starts_with($r, '201:'))->count();
         $rejected = collect($results)->filter(fn ($r) => str_starts_with($r, '422:'))->count();
@@ -418,7 +418,7 @@ it('concurrent create, update, delete and hide on one product leave aggregates e
     try {
         $jobs = [];
         foreach ($creators as $i => $u) {
-            $jobs[] = [$u->id, 'POST', "/products/{$p->slug}/reviews", reviewBody(['rating' => 5 - ($i % 2)])];
+            $jobs[] = [$u->id, 'POST', "/software/{$p->slug}/reviews", reviewBody(['rating' => 5 - ($i % 2)])];
         }
         foreach ($editors as $i => $u) {
             $jobs[] = [$u->id, 'PUT', '/reviews/'.$editReviews[$i]->id, reviewBody(['rating' => 5])];

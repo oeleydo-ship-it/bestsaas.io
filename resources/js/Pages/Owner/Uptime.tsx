@@ -84,7 +84,7 @@ export default function Uptime({ products, billing_url }: { products: ProductRow
                             <div className="flex flex-wrap items-start justify-between gap-3">
                                 <div className="min-w-0">
                                     <div className="flex items-center gap-2">
-                                        <Link href={`/products/${p.slug}`} className="text-base font-semibold hover:underline">
+                                        <Link href={`/software/${p.slug}`} className="text-base font-semibold hover:underline">
                                             {p.name}
                                         </Link>
                                         {p.monitor && <StatusBadge monitor={p.monitor} />}

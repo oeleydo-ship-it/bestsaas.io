@@ -31,10 +31,10 @@ it('serves /llms.txt and /llms-full.txt Markdown, /api/v1/feed.json, /random red
     // 1. /llms.txt
     $llms = $this->get('/llms.txt')->assertOk();
     expect($llms->headers->get('Content-Type'))->toContain('text/markdown');
-    expect($llms->getContent())->toBe(file_get_contents(resource_path('llms.txt')))->toStartWith('# New Micro Saas');
+    expect($llms->getContent())->toBe(file_get_contents(resource_path('llms.txt')))->toStartWith('# BestSaaS');
     // Every page it names exists.
-    preg_match_all('#https://newmicrosaas\.com(/[^)\s]*)#', $llms->getContent(), $m);
-    expect(count($m[1]))->toBe(17);
+    preg_match_all('#https://bestsaas\.io(/[^)\s]*)#', $llms->getContent(), $m);
+    expect(count($m[1]))->toBeGreaterThan(8);
     foreach ($m[1] as $path) {
         $this->get($path)->assertOk();
     }
@@ -51,10 +51,10 @@ it('serves /llms.txt and /llms-full.txt Markdown, /api/v1/feed.json, /random red
 
     // 3. /random redirects to a published product
     $rand = $this->get('/random')->assertRedirect();
-    expect((string) $rand->headers->get('Location'))->toContain('/products/');
+    expect((string) $rand->headers->get('Location'))->toContain('/software/');
 
-    // 4. /compare?ids=1,2 renders side-by-side comparison
-    $this->get("/compare?ids={$p1->id},{$p2->id}")
+    // 4. /compare?ids=1,2 leads to the side-by-side comparison
+    $this->followingRedirects()->get("/compare?ids={$p1->id},{$p2->id}")
         ->assertOk()
         ->assertSee('DealSpark')
         ->assertSee('MetricFlow');

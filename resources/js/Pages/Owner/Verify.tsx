@@ -42,7 +42,7 @@ export default function Verify({ product, claim, user_email }: Props) {
 
     const start = (e: FormEvent) => {
         e.preventDefault();
-        form.post(`/products/${encodeURIComponent(product.slug)}/claim`, { preserveScroll: true });
+        form.post(`/software/${encodeURIComponent(product.slug)}/claim`, { preserveScroll: true });
     };
 
     const verifyNow = () => {
@@ -65,7 +65,7 @@ export default function Verify({ product, claim, user_email }: Props) {
                     )}
                 </div>
                 <Button asChild variant="secondary">
-                    <Link href={`/products/${product.slug}`}>Back to product</Link>
+                    <Link href={`/software/${product.slug}`}>Back to product</Link>
                 </Button>
             </div>
 
@@ -83,7 +83,7 @@ export default function Verify({ product, claim, user_email }: Props) {
                                     <Link href="/owner/launches/create">Schedule a launch</Link>
                                 </Button>
                                 <Button asChild variant="secondary">
-                                    <Link href={`/products/${product.slug}`}>View product</Link>
+                                    <Link href={`/software/${product.slug}`}>View product</Link>
                                 </Button>
                             </div>
                         </div>

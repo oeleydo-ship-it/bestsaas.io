@@ -60,8 +60,8 @@ function formatCountdown(iso?: string | null): string | null {
 export default function Index({ view, timezone, today, counts, launches }: Props) {
     return (
         <PublicLayout>
-            <Head title="Product Launches" />
-            <div className="mx-auto w-full max-w-[1440px] px-4 py-10 sm:px-6 lg:px-8 xl:px-10">
+            <Head title="Product Launches This Week" />
+            <div className="mx-auto w-full max-w-[1280px] px-4 py-10 sm:px-6 lg:px-8">
                 <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
                     <div>
                         <h1 className="text-3xl font-semibold tracking-tight">Launches</h1>

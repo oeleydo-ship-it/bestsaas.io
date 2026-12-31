@@ -47,7 +47,7 @@ class LaunchBadgeController extends Controller
   <text x="29" y="34" text-anchor="middle" font-family="Inter,system-ui,-apple-system,sans-serif" font-size="16" font-weight="700" fill="#ffffff">#{$ranking->rank}</text>
   <text x="60" y="23" font-family="Inter,system-ui,-apple-system,sans-serif" font-size="11" font-weight="700" fill="{$accent}">{$headlineEsc}</text>
   <text x="60" y="39" font-family="Inter,system-ui,-apple-system,sans-serif" font-size="12" font-weight="600" fill="#0f172a">{$productName}</text>
-  <text x="60" y="51" font-family="Inter,system-ui,-apple-system,sans-serif" font-size="9.5" fill="#64748b">AI SaaS Directory · {$date}</text>
+  <text x="60" y="51" font-family="Inter,system-ui,-apple-system,sans-serif" font-size="9.5" fill="#64748b">BestSaaS · {$date}</text>
 </svg>
 SVG;
 

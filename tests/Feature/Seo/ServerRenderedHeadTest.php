@@ -11,7 +11,7 @@ it('gives pages without their own SEO data a title and description of their own'
         ->and(html_entity_decode($m[1]))->toBe(collect(config('page_seo'))->firstWhere('title', $title)['description']);
 })->with([
     ['/tools/seo-checker', 'Free SEO Checker: audit any page'],
-    ['/tools', 'Free website tools'],
+    ['/tools', 'Free Website Tools for Makers'],
     ['/contact', 'Contact us: questions and feedback'],
     ['/login', 'Log in'],
 ]);

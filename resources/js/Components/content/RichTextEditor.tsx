@@ -165,7 +165,7 @@ export function RichTextEditor({
 
     const insertLink = () => {
         if (sourceMode || !editorRef.current) return;
-        const url = window.prompt('Enter URL (e.g. https://... or /products/slug):', 'https://');
+        const url = window.prompt('Enter URL (e.g. https://... or /software/slug):', 'https://');
         if (!url || !url.trim()) return;
         const clean = url.trim();
         if (!clean.startsWith('/') && !/^https?:\/\//i.test(clean) && !clean.startsWith('mailto:')) {

@@ -10,7 +10,7 @@ import { createRoot, hydrateRoot } from 'react-dom/client';
 
 const getSiteName = (): string => {
     const win = window as unknown as { __SITE_NAME__?: string };
-    return (win.__SITE_NAME__ && win.__SITE_NAME__.trim()) || import.meta.env.VITE_APP_NAME || 'NewMicroSaaS';
+    return (win.__SITE_NAME__ && win.__SITE_NAME__.trim()) || import.meta.env.VITE_APP_NAME || 'BestSaaS';
 };
 
 createInertiaApp({
@@ -37,6 +37,6 @@ createInertiaApp({
         createRoot(el).render(tree);
     },
     progress: {
-        color: '#F15A29',
+        color: '#2563EB',
     },
 });

@@ -25,7 +25,10 @@ final class SeoMeta
         'msclkid', 'yclid', 'twclid', 'li_fat_id', 'igshid', 'mc_cid', 'mc_eid', '_ga', '_gl',
     ];
 
-    /** Paginated archives past this page are thin and get noindex (links on them are still followed). */
+    /** The only query keys kept for a page that names no canonical itself; any other key would make a copy of the page. */
+    private const PAGE_PARAMS = ['page', 'category', 'tag', 'q'];
+
+    /** Paginated archives past this page are thin and get noindex, unless the page says `complete_list` (SeoData::page()). */
     public const MAX_INDEXABLE_PAGE = 10;
 
     /** Signed-in or utility areas that should never be indexed, whatever the page passes. */
@@ -58,8 +61,8 @@ final class SeoMeta
         $fullTitle = self::withSiteName($title, $defaults['site_name']);
         $description = self::excerpt(self::text($seo['description'] ?? $og['description'] ?? null) ?? $fallback['description'] ?? $defaults['description']);
 
-        $canonical = self::canonicalUrl(self::text($seo['canonical'] ?? null) ?? $request->fullUrl());
-        $robots = self::robots($seo, $request);
+        $canonical = self::canonicalUrl(self::text($seo['canonical'] ?? null) ?? self::ownUrl($request));
+        $robots = str_starts_with((string) ($page['component'] ?? ''), 'Errors/') ? 'noindex, follow' : self::robots($seo, $request);
 
         $image = self::absolute(self::text($og['image'] ?? $seo['og_image'] ?? $seo['image'] ?? null) ?? $defaults['image']);
         $type = self::text($og['type'] ?? $seo['type'] ?? null) ?? 'website';
@@ -89,6 +92,13 @@ final class SeoMeta
             'twitter' => $twitter,
             'json_ld' => self::jsonLd($seo, $props),
         ];
+    }
+
+    private static function ownUrl(Request $request): string
+    {
+        $query = array_filter($request->query(), fn ($v, $k) => in_array($k, self::PAGE_PARAMS, true) && is_scalar($v) && $v !== '', ARRAY_FILTER_USE_BOTH);
+
+        return $request->url().($query === [] ? '' : '?'.http_build_query($query));
     }
 
     /**
@@ -164,7 +174,7 @@ final class SeoMeta
         }
 
         $pageNum = $request->query('page');
-        if (is_scalar($pageNum) && (int) $pageNum > self::MAX_INDEXABLE_PAGE) {
+        if (empty($seo['complete_list']) && is_scalar($pageNum) && (int) $pageNum > self::MAX_INDEXABLE_PAGE) {
             return 'noindex, follow';
         }
 
@@ -205,8 +215,8 @@ final class SeoMeta
             return $this->defaults;
         }
 
-        $siteName = (string) config('app.name', 'NewMicroSaaS');
-        $description = 'Discover, compare, and launch curated micro-SaaS and AI software products with honest community reviews, deals, and daily launches.';
+        $siteName = (string) config('app.name', 'BestSaaS');
+        $description = 'Discover, compare, and explore SaaS tools that help you work smarter and grow faster.';
         $title = '';
         $image = '';
 
@@ -224,7 +234,7 @@ final class SeoMeta
 
         return $this->defaults = [
             'site_name' => $siteName,
-            'title' => $title !== '' ? $title : $siteName.' — Discover the Best Micro-SaaS & AI Tools',
+            'title' => $title !== '' ? $title : $siteName.' — Discover Better Software',
             'description' => $description,
             'image' => $image !== '' ? $image : '/og-image.png',
         ];
@@ -240,7 +250,7 @@ final class SeoMeta
             return $siteName;
         }
 
-        // Letters and digits only, so "New Micro Saas" and "NewMicroSaaS" count as the same name.
+        // Letters and digits only, so "Best SaaS" and "BestSaaS" count as the same name.
         $bare = fn (string $s): string => (string) preg_replace('/[^\p{L}\p{N}]+/u', '', mb_strtolower($s));
         $name = $bare($siteName);
 

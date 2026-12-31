@@ -7,11 +7,11 @@ import { Folder } from 'lucide-react';
 export default function Index({ categories, seo }: { categories: CategoryCardData[]; seo: { canonical: string } }) {
     return (
         <PublicLayout>
-            <Head title="AI &amp; SaaS Software Categories">
+            <Head title="Business Software Categories">
                 <link head-key="canonical" rel="canonical" href={seo.canonical} />
             </Head>
-            <div className="mx-auto w-full max-w-[1440px] px-4 py-10 sm:px-6 lg:px-8 xl:px-10">
-                <h1 className="mb-6 text-3xl font-semibold tracking-tight">Categories</h1>
+            <div className="mx-auto w-full max-w-[1280px] px-4 py-10 sm:px-6 lg:px-8">
+                <h1 className="mb-6 text-3xl font-bold tracking-tight">Software categories</h1>
                 {categories.length === 0 ? (
                     <EmptyState icon={<Folder className="h-6 w-6" aria-hidden="true" />} title="No categories yet" description="Categories will appear here soon." />
                 ) : (

@@ -40,7 +40,7 @@ test('member writes a review, owner responds with notifications, and profile pri
     const member = await memberCtx.newPage();
     await login(member, MEMBER);
 
-    await member.goto(`/products/${SLUG}`);
+    await member.goto(`/software/${SLUG}`);
     await member.getByRole('radio', { name: '5 stars' }).click();
     await member.getByLabel('Title (optional)').fill(reviewTitle);
     await member.getByLabel('Your review').fill(reviewBody);
@@ -59,7 +59,7 @@ test('member writes a review, owner responds with notifications, and profile pri
         await expect(owner.getByText(/E2E Community Product/).first()).toBeVisible({ timeout: 2_000 });
     }).toPass({ timeout: 90_000, intervals: [3_000] });
 
-    await owner.goto(`/products/${SLUG}`);
+    await owner.goto(`/software/${SLUG}`);
     await expect(owner.getByText(reviewTitle)).toBeVisible();
     await owner.getByRole('button', { name: 'Respond' }).click();
     await owner.getByLabel('Your response as the owner').fill(ownerReply);

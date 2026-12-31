@@ -42,5 +42,5 @@ test('the listing link appears only once the product is published', function () 
     $this->actingAs($me)->get('/dashboard/submissions')->assertInertia(fn (Assert $p) => $p->where('submissions.data.0.product', null));
 
     $product->update(['status' => ProductStatus::Published, 'published_at' => now()]);
-    $this->actingAs($me)->get('/dashboard/submissions')->assertInertia(fn (Assert $p) => $p->where('submissions.data.0.product.url', '/products/hidden-one'));
+    $this->actingAs($me)->get('/dashboard/submissions')->assertInertia(fn (Assert $p) => $p->where('submissions.data.0.product.url', '/software/hidden-one'));
 });

@@ -50,7 +50,7 @@ final class StructuredData
         return [
             '@context' => 'https://schema.org',
             '@type' => 'WebSite',
-            'name' => config('app.name', 'AI SaaS Directory'),
+            'name' => config('app.name', 'BestSaaS'),
             'url' => $url,
             'potentialAction' => [
                 '@type' => 'SearchAction',

@@ -64,7 +64,7 @@ class E2eSeedCommunity extends Command
         });
         HomeFeed::forget();
 
-        $this->info('Seeded /products/'.self::SLUG.' owned by '.self::OWNER_EMAIL.'.');
+        $this->info('Seeded /software/'.self::SLUG.' owned by '.self::OWNER_EMAIL.'.');
 
         return self::SUCCESS;
     }

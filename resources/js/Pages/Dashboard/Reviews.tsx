@@ -50,14 +50,14 @@ export default function Reviews({ mine, received }: { mine: Paged<Mine>; receive
                         icon={<Star className="h-6 w-6" aria-hidden="true" />}
                         title="You have not reviewed anything yet"
                         description="Share your experience on a product page to help others decide."
-                        action={<Button asChild><Link href="/products">Browse products</Link></Button>}
+                        action={<Button asChild><Link href="/software">Browse products</Link></Button>}
                     />
                 ) : (
                     <ul className="space-y-3">
                         {mine.data.map((r) => (
                             <li key={r.id} className="rounded-lg border border-border bg-surface p-4">
                                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                                    <Link href={`/products/${r.product.slug}#reviews`} className="font-medium hover:underline">
+                                    <Link href={`/software/${r.product.slug}#reviews`} className="font-medium hover:underline">
                                         {r.product.name}
                                     </Link>
                                     <Stars value={r.rating} />
@@ -75,7 +75,7 @@ export default function Reviews({ mine, received }: { mine: Paged<Mine>; receive
                                 {!r.hidden && (
                                     <div className="mt-3">
                                         <Button asChild size="sm" variant="secondary">
-                                            <Link href={`/products/${r.product.slug}#reviews`}>Edit or delete on the product page</Link>
+                                            <Link href={`/software/${r.product.slug}#reviews`}>Edit or delete on the product page</Link>
                                         </Button>
                                     </div>
                                 )}
@@ -98,7 +98,7 @@ export default function Reviews({ mine, received }: { mine: Paged<Mine>; receive
                             {received.data.map((r) => (
                                 <li key={r.id} className="rounded-lg border border-border bg-surface p-4">
                                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                                        <Link href={`/products/${r.product.slug}#reviews`} className="font-medium hover:underline">
+                                        <Link href={`/software/${r.product.slug}#reviews`} className="font-medium hover:underline">
                                             {r.product.name}
                                         </Link>
                                         <Stars value={r.rating} />
@@ -110,7 +110,7 @@ export default function Reviews({ mine, received }: { mine: Paged<Mine>; receive
                                     <p className="mt-1 whitespace-pre-line text-sm">{r.body}</p>
                                     <div className="mt-3">
                                         <Button asChild size="sm" variant="secondary">
-                                            <Link href={`/products/${r.product.slug}#reviews`}>{r.responded ? 'View your response' : 'Respond on the product page'}</Link>
+                                            <Link href={`/software/${r.product.slug}#reviews`}>{r.responded ? 'View your response' : 'Respond on the product page'}</Link>
                                         </Button>
                                     </div>
                                 </li>

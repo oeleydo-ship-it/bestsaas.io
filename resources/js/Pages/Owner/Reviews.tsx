@@ -39,7 +39,7 @@ export default function Reviews({ reviews }: Props) {
                     {reviews.data.map((r) => (
                         <li key={r.id} className="rounded-lg border border-border bg-surface p-4">
                             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                                <Link href={`/products/${r.product.slug}#reviews`} className="font-medium hover:underline">
+                                <Link href={`/software/${r.product.slug}#reviews`} className="font-medium hover:underline">
                                     {r.product.name}
                                 </Link>
                                 <Stars value={r.rating} />
@@ -51,7 +51,7 @@ export default function Reviews({ reviews }: Props) {
                             <p className="mt-1 whitespace-pre-line text-sm">{r.body}</p>
                             <div className="mt-3">
                                 <Button asChild size="sm" variant="secondary">
-                                    <Link href={`/products/${r.product.slug}#reviews`}>
+                                    <Link href={`/software/${r.product.slug}#reviews`}>
                                         {r.owner_response ? 'View response' : 'Respond on product page'}
                                     </Link>
                                 </Button>

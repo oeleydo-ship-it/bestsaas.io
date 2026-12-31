@@ -35,7 +35,7 @@ it('blocks purchases and hides sponsored items while monetization is off, but ke
     $this->actingAs($admin)->get('/admin/featured')->assertOk();
     $this->actingAs($admin)->get('/admin/payments')->assertOk();
 
-    $this->get('/products')
+    $this->get('/software')
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->component('Products/Index')
@@ -77,7 +77,7 @@ it('returns active sponsored placements in a separate array without merging into
         'currency' => 'usd',
     ]);
 
-    $this->get('/products?sort=popular')
+    $this->get('/software?sort=popular')
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->component('Products/Index')

@@ -42,11 +42,11 @@ export default function Deals({ deals }: Props) {
             <Head title="Deals & Perks — Micro-SaaS Discounts & Promo Codes">
                 <meta head-key="description"
                     name="description"
-                    content="Exclusive indie micro-SaaS promo codes, lifetime deals, and founder discounts verified on NewMicroSaaS."
+                    content="Exclusive indie micro-SaaS promo codes, lifetime deals, and founder discounts verified on BestSaaS."
                 />
             </Head>
 
-            <div className="mx-auto max-w-[1440px] px-4 py-10 sm:px-6 lg:px-8 xl:px-10">
+            <div className="mx-auto max-w-[1280px] px-4 py-10 sm:px-6 lg:px-8">
                 <header className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-border pb-6">
                     <div>
                         <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Deals &amp; Perks</h1>
@@ -84,7 +84,7 @@ export default function Deals({ deals }: Props) {
                                         </div>
                                     )}
                                     <div className="min-w-0 flex-1">
-                                        <Link href={`/products/${deal.slug}`} className="font-semibold text-foreground hover:text-primary hover:underline">
+                                        <Link href={`/software/${deal.slug}`} className="font-semibold text-foreground hover:text-primary hover:underline">
                                             {deal.name}
                                         </Link>
                                         {deal.tagline && <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">{deal.tagline}</p>}
@@ -111,7 +111,7 @@ export default function Deals({ deals }: Props) {
                                         <Badge variant="primary">Special Perk</Badge>
                                     )}
                                     <Link
-                                        href={`/products/${deal.slug}`}
+                                        href={`/software/${deal.slug}`}
                                         className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
                                     >
                                         View deal

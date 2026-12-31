@@ -15,14 +15,14 @@ it('posts root comments, nested replies, upvotes, flags maker, and enforces dele
 
     // Member posts a root comment
     $this->actingAs($member)
-        ->post("/products/{$product->slug}/comments", ['body' => 'Does this support Linux Wayland out of the box?'])
+        ->post("/software/{$product->slug}/comments", ['body' => 'Does this support Linux Wayland out of the box?'])
         ->assertRedirect();
 
     $root = ProductComment::where('product_id', $product->id)->firstOrFail();
 
     // Maker replies to member's comment
     $this->actingAs($maker)
-        ->post("/products/{$product->slug}/comments", [
+        ->post("/software/{$product->slug}/comments", [
             'body' => 'Yes! Full Wayland and X11 support is built in.',
             'parent_id' => $root->id,
         ])
@@ -40,7 +40,7 @@ it('posts root comments, nested replies, upvotes, flags maker, and enforces dele
         ->assertJson(['upvoted' => false, 'upvotes_count' => 0]);
 
     // Product page renders nested comments with is_maker flag
-    $this->get("/products/{$product->slug}")
+    $this->get("/software/{$product->slug}")
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->component('Products/Show')

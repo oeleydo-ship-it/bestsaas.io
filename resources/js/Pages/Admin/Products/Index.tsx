@@ -202,10 +202,13 @@ export default function Index({ products, filters, statuses, can }: Props) {
                                                 </DropdownMenuTrigger>
                                                 <DropdownMenuContent align="end">
                                                     {can.update && (
-                                                        <DropdownMenuItem onSelect={() => router.visit(`/admin/products/${r.id}/edit`)}>Edit</DropdownMenuItem>
+                                                        <>
+                                                            <DropdownMenuItem onSelect={() => router.visit(`/admin/products/${r.id}/edit`)}>Edit</DropdownMenuItem>
+                                                            <DropdownMenuItem onSelect={() => router.visit(`/admin/products/${r.id}/data`)}>Prices, facts and views</DropdownMenuItem>
+                                                        </>
                                                     )}
                                                     {r.status === 'published' && (
-                                                        <DropdownMenuItem onSelect={() => window.open(`/products/${r.slug}`, '_blank', 'noopener')}>View public page</DropdownMenuItem>
+                                                        <DropdownMenuItem onSelect={() => window.open(`/software/${r.slug}`, '_blank', 'noopener')}>View public page</DropdownMenuItem>
                                                     )}
                                                     {can.moderate && !r.is_own_submission && (r.status === 'pending' || r.status === 'draft') && (
                                                         <DropdownMenuItem onSelect={() => open('approve', r)}>Approve</DropdownMenuItem>

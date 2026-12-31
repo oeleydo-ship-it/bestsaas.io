@@ -15,7 +15,7 @@ $app->make(Kernel::class)->bootstrap();
 
 $app['auth']->guard('web')->setUser(User::findOrFail((int) $argv[1]));
 
-$request = Request::create('/products/'.$argv[2].'/vote', $argv[3], [], [], [], [
+$request = Request::create('/software/'.$argv[2].'/vote', $argv[3], [], [], [], [
     'HTTP_ACCEPT' => 'application/json',
     'REMOTE_ADDR' => $argv[4],
 ]);

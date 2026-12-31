@@ -153,7 +153,7 @@ class PublicFallbackScreenshotCapturer implements ScreenshotCapturer
     {
         try {
             $resp = Http::timeout(min(25, max(12, $this->timeoutSeconds)))
-                ->withHeaders(array_merge(['User-Agent' => 'NewMicroSaaS-ScreenshotBot/1.0'], $extraHeaders))
+                ->withHeaders(array_merge(['User-Agent' => 'BestSaaS-ScreenshotBot/1.0'], $extraHeaders))
                 ->get($endpoint);
 
             if (! $resp->successful()) {

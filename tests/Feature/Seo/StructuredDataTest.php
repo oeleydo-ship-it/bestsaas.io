@@ -10,7 +10,7 @@ it('omits AggregateRating JSON-LD when reviews_count is 0 and emits real values 
     $product = Product::factory()->published()->create(['name' => 'SchemaTool', 'slug' => 'schema-tool']);
 
     // Zero reviews -> aggregateRating MUST be absent.
-    $this->get('/products/schema-tool')
+    $this->get('/software/schema-tool')
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->where('structured_data.name', 'SchemaTool')
@@ -28,7 +28,7 @@ it('omits AggregateRating JSON-LD when reviews_count is 0 and emits real values 
     }
     app(RecalculateProductRating::class)->handle($product->id);
 
-    $this->get('/products/schema-tool')
+    $this->get('/software/schema-tool')
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->where('structured_data.aggregateRating.@type', 'AggregateRating')

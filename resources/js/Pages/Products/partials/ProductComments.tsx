@@ -70,7 +70,7 @@ function CommentThread({
 
     const submitReply = (e: FormEvent) => {
         e.preventDefault();
-        replyForm.post(`/products/${productSlug}/comments`, {
+        replyForm.post(`/software/${productSlug}/comments`, {
             preserveScroll: true,
             onSuccess: () => {
                 replyForm.reset('body');
@@ -81,7 +81,7 @@ function CommentThread({
 
     const shareComment = () => {
         if (typeof window !== 'undefined' && navigator.clipboard) {
-            navigator.clipboard.writeText(`${window.location.origin}/products/${productSlug}#comment-${comment.id}`);
+            navigator.clipboard.writeText(`${window.location.origin}/software/${productSlug}#comment-${comment.id}`);
             setCopied(true);
             setTimeout(() => setCopied(false), 1800);
         }
@@ -241,7 +241,7 @@ export function ProductComments({
 
     const submit = (e: FormEvent) => {
         e.preventDefault();
-        form.post(`/products/${productSlug}/comments`, {
+        form.post(`/software/${productSlug}/comments`, {
             preserveScroll: true,
             onSuccess: () => form.reset('body'),
         });

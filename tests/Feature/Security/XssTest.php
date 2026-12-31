@@ -21,7 +21,7 @@ it('escapes script tags in product descriptions and reviews so raw <script> neve
         'body' => 'Review text with <script>alert(2)</script> inside it.',
     ]);
 
-    $html = $this->get('/products/safe-product')->assertOk()->getContent();
+    $html = $this->get('/software/safe-product')->assertOk()->getContent();
 
     // Inertia HTML-encodes data-page and JSON-LD escapes `<` as `\u003c`, so raw `<script>alert` never appears.
     expect($html)->not->toContain('<script>alert(');

@@ -2,6 +2,7 @@
 
 namespace App\Domain\Community\Services;
 
+use App\Domain\Discovery\Services\Shortlist;
 use App\Models\User;
 use Illuminate\Pagination\AbstractPaginator;
 use Illuminate\Support\Facades\DB;
@@ -51,9 +52,13 @@ class ViewerVotes
         return self::flaggedAmong('product_votes', $user, $productIds);
     }
 
-    /** @return array<int, true> product id => true (the viewer's own bookmarks only) */
+    /** @return array<int, true> product id => true (the viewer's own bookmarks only; for guests, their session shortlist) */
     public static function bookmarkedAmong(?User $user, array $productIds): array
     {
+        if ($user === null) {
+            return request()->hasSession() ? array_fill_keys(array_intersect(Shortlist::guestIds(request()->session()), $productIds), true) : [];
+        }
+
         return self::flaggedAmong('bookmarks', $user, $productIds);
     }
 

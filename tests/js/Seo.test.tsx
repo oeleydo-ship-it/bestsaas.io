@@ -26,9 +26,9 @@ vi.mock('@inertiajs/react', () => ({
 const meta: SeoMeta = {
     title: 'A thread — Site',
     description: 'What worked for you?',
-    canonical: 'https://newmicrosaas.com/forum/a-thread',
+    canonical: 'https://bestsaas.io/forum/a-thread',
     robots: 'index, follow',
-    og: { 'og:type': 'article', 'og:url': 'https://newmicrosaas.com/forum/a-thread' },
+    og: { 'og:type': 'article', 'og:url': 'https://bestsaas.io/forum/a-thread' },
     twitter: { 'twitter:card': 'summary' },
     json_ld: [{ '@type': 'DiscussionForumPosting', text: '</script><b>x</b>' }],
 };
@@ -107,7 +107,7 @@ describe('RelatedTopics', () => {
         author: {
             name: 'Jo Maker',
             username: 'maker_jo',
-            products: [{ name: 'Agency Billing', href: '/products/agency-billing', tagline: 'Invoices', logo_url: null }],
+            products: [{ name: 'Agency Billing', href: '/software/agency-billing', tagline: 'Invoices', logo_url: null }],
         },
     };
 
@@ -117,7 +117,7 @@ describe('RelatedTopics', () => {
         expect(screen.getByRole('link', { name: 'Annual or monthly billing' }).getAttribute('href')).toBe('/forum/billing-abc');
         expect(screen.getByRole('link', { name: 'All General discussions' }).getAttribute('href')).toBe('/forum/t/general');
         expect(screen.getByRole('link', { name: 'Jo Maker' }).getAttribute('href')).toBe('/u/maker_jo');
-        expect(screen.getByRole('link', { name: /Agency Billing/ }).getAttribute('href')).toBe('/products/agency-billing');
+        expect(screen.getByRole('link', { name: /Agency Billing/ }).getAttribute('href')).toBe('/software/agency-billing');
         expect(screen.getByLabelText('1 reply')).toBeTruthy();
     });
 

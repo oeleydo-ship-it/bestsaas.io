@@ -23,12 +23,15 @@ return Application::configure(basePath: dirname(__DIR__))
             );
         }
 
+        // Global, so it runs before every sign-in check.
+        $middleware->append(\App\Http\Middleware\HideLegacySections::class);
         $middleware->web(append: [
             \App\Http\Middleware\EnsureInstalled::class,
             // Outside HandleInertiaRequests so it sees the finished page JSON (adds the seo_meta prop).
             \App\Http\Middleware\ResolveSeoMeta::class,
             \App\Http\Middleware\HandleInertiaRequests::class,
-            \Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets::class,
+            // The page lists every preload in its HTML too; more headers than this overflow nginx's default buffer (502).
+            \Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets::using(6),
             \App\Http\Middleware\CheckMaintenanceMode::class,
             \App\Http\Middleware\SecurityHeaders::class,
         ]);

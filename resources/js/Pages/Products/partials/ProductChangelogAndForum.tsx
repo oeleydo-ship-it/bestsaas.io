@@ -53,7 +53,7 @@ export function ProductChangelogsPanel({
 
     const submit = (e: FormEvent) => {
         e.preventDefault();
-        form.post(`/products/${productSlug}/changelogs`, {
+        form.post(`/software/${productSlug}/changelogs`, {
             preserveScroll: true,
             onSuccess: () => {
                 form.reset();

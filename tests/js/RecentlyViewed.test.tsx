@@ -86,7 +86,7 @@ describe('RecentlyViewed component', () => {
         render(<RecentlyViewed excludeSlug="gamma" />);
 
         const links = screen.getAllByRole('link');
-        expect(links.map((a) => a.getAttribute('href'))).toEqual(['/products/beta', '/products/alpha']);
+        expect(links.map((a) => a.getAttribute('href'))).toEqual(['/software/beta', '/software/alpha']);
         expect(screen.getByText('beta tagline')).toBeInTheDocument();
         expect(screen.queryByText('GAMMA')).not.toBeInTheDocument();
     });

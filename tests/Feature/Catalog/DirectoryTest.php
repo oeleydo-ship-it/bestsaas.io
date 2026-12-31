@@ -99,20 +99,21 @@ it('paginates server-side with a fixed page size', function () {
     $p1 = ProductDirectoryQuery::paginate([], 'recent');
     expect($p1->perPage())->toBe(24)->and(count($p1->items()))->toBe(24)->and($p1->total())->toBe(30);
 
-    $this->get('/products?per_page=1000')->assertOk()->assertInertia(fn (Assert $p) => $p->has('products.data', 24));
-    $page2 = $this->get('/products?page=2')->viewData('page')['props']['products']['data'];
-    $page1 = $this->get('/products')->viewData('page')['props']['products']['data'];
+    $this->get('/software?per_page=1000')->assertOk()->assertInertia(fn (Assert $p) => $p->has('products.data', 24));
+    $page2 = $this->get('/software?page=2')->viewData('page')['props']['products']['data'];
+    $page1 = $this->get('/software')->viewData('page')['props']['products']['data'];
     expect(count($page2))->toBe(6);
     expect(array_intersect(array_column($page1, 'id'), array_column($page2, 'id')))->toBe([]);
 });
 
-it('returns an empty page, not an error, far past the end or on junk page values', function () {
-    Product::factory()->published()->count(3)->create();
+it('answers 404 past the last page, but an empty list when filters match less', function () {
+    Product::factory()->published()->count(3)->create(['pricing_model' => 'free']);
 
-    $this->get('/products?page=9999')->assertOk()->assertInertia(fn (Assert $p) => $p->component('Products/Index')->has('products.data', 0));
-    $this->get('/products?page=abc')->assertOk();
-    $this->get('/products?page=-5')->assertOk();
-    $this->get('/products?q[]=x&sort[]=y&category[]=z')->assertOk();
+    $this->get('/software?page=99')->assertNotFound();
+    $this->get('/software?pricing=free&page=99')->assertOk()->assertInertia(fn (Assert $p) => $p->has('products.data', 0)->where('seo.noindex', true));
+    $this->get('/software?page=abc')->assertOk();
+    $this->get('/software?page=-5')->assertOk();
+    $this->get('/software?q[]=x&sort[]=y&category[]=z')->assertOk();
 });
 
 it('uses a constant number of queries regardless of page size', function () {
@@ -141,13 +142,13 @@ it('uses a constant number of queries regardless of page size', function () {
     expect($large)->toBe($small)->and($large)->toBeLessThanOrEqual(8);
 });
 
-it('marks filtered, sorted or beyond-page-1 directory urls noindex with a canonical', function () {
+it('marks filtered and sorted directory urls noindex, and gives each page of the plain list its own address', function () {
     Product::factory()->published()->count(30)->create();
 
-    $this->get('/products')->assertInertia(fn (Assert $p) => $p->where('seo.noindex', false)->where('seo.canonical', url('/products')));
-    $this->get('/products?pricing=free')->assertInertia(fn (Assert $p) => $p->where('seo.noindex', true)->where('seo.canonical', url('/products')));
-    $this->get('/products?sort=popular')->assertInertia(fn (Assert $p) => $p->where('seo.noindex', true));
-    $this->get('/products?page=2')->assertInertia(fn (Assert $p) => $p->where('seo.noindex', true));
+    $this->get('/software')->assertInertia(fn (Assert $p) => $p->where('seo.noindex', false)->where('seo.canonical', url('/software')));
+    $this->get('/software?pricing=free')->assertInertia(fn (Assert $p) => $p->where('seo.noindex', true)->where('seo.canonical', url('/software')));
+    $this->get('/software?sort=popular')->assertInertia(fn (Assert $p) => $p->where('seo.noindex', true));
+    $this->get('/software?page=2')->assertInertia(fn (Assert $p) => $p->where('seo.noindex', false)->where('seo.canonical', url('/software?page=2')));
 });
 
 it('lists a category with its products only', function () {
@@ -180,7 +181,7 @@ it('lists categories with published product counts', function () {
 it('renders the detail page with every optional relation empty', function () {
     $p = pub(['website_url' => null, 'tagline' => null, 'description' => null]);
 
-    $this->get("/products/{$p->slug}")->assertOk()->assertInertia(fn (Assert $page) => $page
+    $this->get("/software/{$p->slug}")->assertOk()->assertInertia(fn (Assert $page) => $page
         ->component('Products/Show')
         ->where('product.slug', $p->slug)
         ->where('product.features', [])
@@ -200,7 +201,7 @@ it('renders the detail page with related data and safe urls', function () {
     ProductLink::factory()->create(['product_id' => $p->id, 'url' => 'javascript:alert(1)', 'type' => 'twitter']);
     ProductLink::factory()->create(['product_id' => $p->id, 'url' => 'https://x.example/me', 'type' => 'twitter']);
 
-    $this->get("/products/{$p->slug}")->assertOk()->assertInertia(fn (Assert $page) => $page
+    $this->get("/software/{$p->slug}")->assertOk()->assertInertia(fn (Assert $page) => $page
         ->where('product.website_url', 'https://demo.example/')
         ->has('product.features', 1)
         ->has('product.images', 1)
@@ -215,12 +216,12 @@ it('renders the detail page with related data and safe urls', function () {
 it('404s the detail page for every non-published status and unknown slugs', function () {
     foreach ([ProductStatus::Draft, ProductStatus::Pending, ProductStatus::Rejected, ProductStatus::Suspended] as $s) {
         $p = Product::factory()->status($s)->create();
-        $this->get("/products/{$p->slug}")->assertNotFound();
+        $this->get("/software/{$p->slug}")->assertNotFound();
     }
     $gone = pub();
     $gone->delete();
-    $this->get("/products/{$gone->slug}")->assertNotFound();
-    $this->get('/products/nope')->assertNotFound();
+    $this->get("/software/{$gone->slug}")->assertNotFound();
+    $this->get('/software/nope')->assertNotFound();
 });
 
 it('seeds the reference categories idempotently and never sample products outside local', function () {
@@ -245,14 +246,14 @@ it('nulls non-http website urls and survives malformed ones on the detail page',
     $js = pub(['website_url' => 'javascript:alert(1)']);
     $bad = pub(['website_url' => 'http://%']);
 
-    $this->get("/products/{$js->slug}")->assertOk()->assertInertia(fn (Assert $p) => $p->where('product.website_url', null));
-    $this->get("/products/{$bad->slug}")->assertOk()->assertInertia(fn (Assert $p) => $p->where('product.website_url', null));
+    $this->get("/software/{$js->slug}")->assertOk()->assertInertia(fn (Assert $p) => $p->where('product.website_url', null));
+    $this->get("/software/{$bad->slug}")->assertOk()->assertInertia(fn (Assert $p) => $p->where('product.website_url', null));
 });
 
 it('never exposes owner_id or status in directory or detail props', function () {
     $p = pub();
-    $card = $this->get('/products')->viewData('page')['props']['products']['data'][0];
-    $detail = $this->get("/products/{$p->slug}")->viewData('page')['props'];
+    $card = $this->get('/software')->viewData('page')['props']['products']['data'][0];
+    $detail = $this->get("/software/{$p->slug}")->viewData('page')['props'];
 
     foreach ([$card, $detail['product']] as $arr) {
         expect($arr)->not->toHaveKey('owner_id');

@@ -8,8 +8,8 @@ return [
      */
     'driver' => env('AI_DRIVER') ?: (in_array(env('APP_ENV', 'production'), ['local', 'testing'], true) ? 'fake' : null),
 
-    // Feature flag for POST /search/ai and the AI search toggle in SearchBox (overridable via platform_settings `ai_search_enabled`).
-    'search_enabled' => (bool) env('AI_SEARCH_ENABLED', true),
+    // Feature flag for POST /search/ai and the AI search toggle in SearchBox (off by default: a real driver is a paid service; overridable via platform_settings `ai_search_enabled`).
+    'search_enabled' => (bool) env('AI_SEARCH_ENABLED', false),
 
     'model' => env('AI_MODEL', 'gpt-4o-mini'),
     'temperature' => (float) env('AI_TEMPERATURE', 0.2),

@@ -63,7 +63,7 @@ it('a new review notifies the product owner once, in-app and by mail', function 
     $p = ownedProduct($owner);
     $author = User::factory()->create();
 
-    $this->actingAs($author)->postJson("/products/{$p->slug}/reviews", reviewPayload())->assertCreated();
+    $this->actingAs($author)->postJson("/software/{$p->slug}/reviews", reviewPayload())->assertCreated();
 
     Notification::assertSentToTimes($owner, ReviewReceived::class, 1);
     Notification::assertSentTo($owner, ReviewReceived::class, fn ($n, $channels) => $channels === ['mail', 'database']);
@@ -73,7 +73,7 @@ it('a new review notifies the product owner once, in-app and by mail', function 
 it('products without an owner notify nobody', function () {
     Notification::fake();
     $p = Product::factory()->published()->create();
-    $this->actingAs(User::factory()->create())->postJson("/products/{$p->slug}/reviews", reviewPayload())->assertCreated();
+    $this->actingAs(User::factory()->create())->postJson("/software/{$p->slug}/reviews", reviewPayload())->assertCreated();
 
     Notification::assertNothingSent();
 });
@@ -82,7 +82,7 @@ it('the owner\'s response notifies the review author once, even when the respons
     $owner = User::factory()->create();
     $p = ownedProduct($owner);
     $author = User::factory()->create();
-    $this->actingAs($author)->postJson("/products/{$p->slug}/reviews", reviewPayload())->assertCreated();
+    $this->actingAs($author)->postJson("/software/{$p->slug}/reviews", reviewPayload())->assertCreated();
     $review = Review::sole();
 
     Notification::fake();
@@ -99,11 +99,11 @@ it('a disabled email preference suppresses the mail but keeps the in-app notific
 
     expect((new ReviewReceived(1, $p->id, 'Acme', 'acme', 4))->via($owner))->toBe(['database']);
 
-    $this->actingAs(User::factory()->create())->postJson("/products/{$p->slug}/reviews", reviewPayload())->assertCreated();
+    $this->actingAs(User::factory()->create())->postJson("/software/{$p->slug}/reviews", reviewPayload())->assertCreated();
     expect($owner->notifications()->count())->toBe(1);
 
     Notification::fake();
-    $this->actingAs(User::factory()->create())->postJson("/products/{$p->slug}/reviews", reviewPayload())->assertCreated();
+    $this->actingAs(User::factory()->create())->postJson("/software/{$p->slug}/reviews", reviewPayload())->assertCreated();
     Notification::assertSentTo($owner, ReviewReceived::class, fn ($n, $channels) => $channels === ['database']);
 });
 

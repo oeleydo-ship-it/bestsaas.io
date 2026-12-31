@@ -29,7 +29,7 @@ test('verified owner views claimed product in owner portal and non-owner sees al
     const owner = await ownerCtx.newPage();
     await login(owner, OWNER);
 
-    await owner.goto('/products/e2e-community-product/claim');
+    await owner.goto('/software/e2e-community-product/claim');
     await expect(owner.getByText(/You are the verified owner/)).toBeVisible();
 
     await owner.goto('/owner');
@@ -43,7 +43,7 @@ test('verified owner views claimed product in owner portal and non-owner sees al
     const member = await memberCtx.newPage();
     await login(member, MEMBER);
 
-    await member.goto('/products/e2e-community-product/claim');
+    await member.goto('/software/e2e-community-product/claim');
     await expect(member.getByText(/already has a verified owner/)).toBeVisible();
     await memberCtx.close();
 });

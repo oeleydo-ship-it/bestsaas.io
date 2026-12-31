@@ -5,23 +5,25 @@ namespace App\Domain\Owner\Actions;
 use App\Domain\Admin\Models\AuditLog;
 use App\Domain\Catalog\Models\Product;
 use App\Domain\Catalog\Services\HomeFeed;
-use App\Domain\Owner\Models\ProductEditRequest;
+use App\Domain\Quality\ProposeListingChange;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
 /**
  * Applies owner edits to a product:
- * - Non-significant fields (`tagline`, `description`, `pricing_model`, `product_type`) publish immediately.
- * - Significant fields (`name`, `website_url`) are routed to `product_edit_requests` for moderator review
+ * - Non-significant fields (`tagline`, `description`, `product_type`) publish immediately.
+ * - Significant fields (`name`, `website_url`, `pricing_model`) are routed to `product_edit_requests` for review
  *   and do NOT overwrite the live listing until approved.
  */
 final class UpdateOwnedProduct
 {
-    /** @var list<string> */
-    public const SIGNIFICANT_FIELDS = ['name', 'website_url'];
+    public function __construct(private readonly ProposeListingChange $propose) {}
 
     /** @var list<string> */
-    public const IMMEDIATE_FIELDS = ['tagline', 'description', 'pricing_model', 'product_type'];
+    public const SIGNIFICANT_FIELDS = ['name', 'website_url', 'pricing_model'];
+
+    /** @var list<string> */
+    public const IMMEDIATE_FIELDS = ['tagline', 'description', 'product_type'];
 
     /**
      * @param  array<string, mixed>  $data
@@ -59,17 +61,7 @@ final class UpdateOwnedProduct
             }
 
             if ($significant !== []) {
-                $req = ProductEditRequest::query()->create([
-                    'product_id' => $product->id,
-                    'user_id' => $owner->id,
-                    'status' => 'pending',
-                    'proposed_changes' => $significant,
-                ]);
-                $editRequestId = $req->id;
-                AuditLog::record($owner, 'product.edit_requested', $product, [
-                    'edit_request_id' => $req->id,
-                    'fields' => array_keys($significant),
-                ]);
+                $editRequestId = $this->propose->handle($owner, $product, $significant)?->id;
             }
         });
 

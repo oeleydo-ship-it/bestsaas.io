@@ -27,28 +27,30 @@ it('publishes non-significant edits immediately and routes significant edits (na
         'name' => 'Original Name',
         'website_url' => 'https://original.example',
         'tagline' => 'Updated tagline immediately',
-        'pricing_model' => 'freemium',
+        'pricing_model' => 'free',
     ])->assertRedirect();
 
     expect($product->fresh()->tagline)->toBe('Updated tagline immediately')
-        ->and($product->fresh()->pricing_model)->toBe('freemium')
         ->and(ProductEditRequest::count())->toBe(0);
 
-    // Significant edit (name + website_url) does NOT alter live product; creates pending ProductEditRequest.
+    // Significant edit (name, website_url, pricing_model) does NOT alter live product; creates pending ProductEditRequest.
     $this->actingAs($owner)->put("/owner/products/{$product->id}", [
         'name' => 'Rebranded Name',
         'website_url' => 'https://rebranded.example',
+        'pricing_model' => 'freemium',
         'tagline' => 'Updated tagline immediately',
     ])->assertRedirect();
 
     expect($product->fresh()->name)->toBe('Original Name')
-        ->and($product->fresh()->website_url)->toBe('https://original.example');
+        ->and($product->fresh()->website_url)->toBe('https://original.example')
+        ->and($product->fresh()->pricing_model)->toBe('free');
 
     $req = ProductEditRequest::sole();
     expect($req->status)->toBe('pending')
         ->and($req->proposed_changes)->toBe([
             'name' => 'Rebranded Name',
             'website_url' => 'https://rebranded.example',
+            'pricing_model' => 'freemium',
         ]);
 });
 

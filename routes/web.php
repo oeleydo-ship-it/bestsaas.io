@@ -31,6 +31,7 @@ use App\Http\Controllers\StaticPageController;
 use App\Http\Controllers\StripeWebhookController;
 use App\Http\Controllers\SubmissionController;
 use App\Http\Controllers\SubmissionPreviewController;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -74,8 +75,11 @@ Route::get('/api/v1/feed.json', [App\Http\Controllers\DiscoveryFeedController::c
 Route::get('/random', [App\Http\Controllers\DiscoveryFeedController::class, 'random'])->name('products.random');
 Route::get('/deals', [App\Http\Controllers\DealsController::class, 'index'])->name('products.deals');
 
-Route::get('/products', [ProductController::class, 'index'])->name('products.index');
-Route::get('/discover', [ProductController::class, 'index'])->name('discover');
+Route::get('/software', [ProductController::class, 'index'])->name('products.index');
+// Old addresses. Paths are rebuilt from the route, so the target is always on this site.
+Route::get('/discover', fn (Request $request) => redirect('/software'.(($q = $request->getQueryString()) ? '?'.$q : ''), 301))->name('discover');
+Route::get('/products/{path?}', fn (Request $request, string $path = '') => redirect(rtrim('/software/'.$path, '/').(($q = $request->getQueryString()) ? '?'.$q : ''), 301))
+    ->where('path', '[A-Za-z0-9][A-Za-z0-9/_-]*');
 // Free public tools (top navigation): pages are cacheable GETs, checks are throttled JSON POSTs.
 Route::get('/tools', [App\Http\Controllers\SiteToolsController::class, 'index'])->name('tools.index');
 Route::get('/tools/uptime-checker', [App\Http\Controllers\SiteToolsController::class, 'uptimePage'])->name('tools.uptime');
@@ -114,15 +118,16 @@ Route::get('/terms', [StaticPageController::class, 'terms'])->name('static.terms
 Route::get('/p/{slug}', [PageController::class, 'show'])->name('pages.show');
 Route::get('/blog', [BlogController::class, 'index'])->name('blog.index');
 Route::get('/blog/{slug}', [BlogController::class, 'show'])->name('blog.show');
-Route::get('/discover', [ProductController::class, 'index'])->name('discover');
-Route::get('/products/{slug}', [ProductController::class, 'show'])->name('products.show');
+Route::get('/software/{slug}', [ProductController::class, 'show'])->name('products.show');
 Route::get('/badge/{slug}.svg', [App\Http\Controllers\ProductBadgeController::class, 'svg'])->name('products.badge.svg');
 Route::get('/og/products/{slug}.png', [App\Http\Controllers\ProductBadgeController::class, 'ogImage'])->name('products.og');
-Route::post('/products/{slug}/verify-backlink', [App\Http\Controllers\ProductBadgeController::class, 'verifyBacklink'])->middleware(['auth', 'verified'])->name('products.verify-backlink');
+Route::post('/software/{slug}/verify-backlink', [App\Http\Controllers\ProductBadgeController::class, 'verifyBacklink'])->middleware(['auth', 'verified'])->name('products.verify-backlink');
 Route::get('/go/{slug}', [OutboundController::class, 'show'])->middleware('throttle:vote')->name('products.outbound');
-Route::get('/products/{slug}/alternatives', [AlternativesController::class, 'show'])->name('products.alternatives');
+Route::get('/software/{slug}/alternatives', fn (string $slug) => redirect("/alternatives/{$slug}", 301))->where('slug', '[a-z0-9]+(?:-[a-z0-9]+)*')->name('products.alternatives');
 Route::get('/alternatives', [AlternativesController::class, 'index'])->name('alternatives.index');
-Route::get('/alternatives/{toolSlug}', [AlternativesController::class, 'byTool'])->where('toolSlug', '[a-z0-9]+(?:-[a-z0-9]+)*')->name('alternatives.tool');
+Route::get('/alternatives/{slug}', [AlternativesController::class, 'show'])->where('slug', '[a-z0-9]+(?:-[a-z0-9]+)*')->name('alternatives.tool');
+Route::get('/finder', App\Http\Controllers\FinderController::class)->middleware('throttle:search')->name('finder');
+Route::get('/shortlist', App\Http\Controllers\ShortlistController::class)->name('shortlist');
 Route::get('/compare', [ComparisonController::class, 'index'])->name('compare.index');
 Route::get('/compare/{slugs}', [ComparisonController::class, 'show'])->where('slugs', '.+-vs-.+')->name('compare.show');
 
@@ -142,17 +147,18 @@ Route::middleware(['auth', 'verified'])->group(function () {
     });
 });
 Route::middleware(['auth', 'throttle:vote'])->group(function () {
-    Route::post('/products/{slug}/vote', [VoteController::class, 'store'])->name('products.vote');
-    Route::delete('/products/{slug}/vote', [VoteController::class, 'destroy'])->name('products.unvote');
+    Route::post('/software/{slug}/vote', [VoteController::class, 'store'])->name('products.vote');
+    Route::delete('/software/{slug}/vote', [VoteController::class, 'destroy'])->name('products.unvote');
 });
-Route::middleware(['auth', 'throttle:bookmark'])->group(function () {
-    Route::post('/products/{slug}/bookmark', [BookmarkController::class, 'store'])->name('products.bookmark');
-    Route::delete('/products/{slug}/bookmark', [BookmarkController::class, 'destroy'])->name('products.unbookmark');
+// Guests may save too: their list lives in the session (App\Domain\Discovery\Services\Shortlist).
+Route::middleware('throttle:bookmark')->group(function () {
+    Route::post('/software/{slug}/bookmark', [BookmarkController::class, 'store'])->name('products.bookmark');
+    Route::delete('/software/{slug}/bookmark', [BookmarkController::class, 'destroy'])->name('products.unbookmark');
 });
 Route::middleware(['auth', 'verified', 'throttle:review'])->group(function () {
-    Route::post('/products/{slug}/comments', [ProductCommentController::class, 'store'])->name('product-comments.store');
+    Route::post('/software/{slug}/comments', [ProductCommentController::class, 'store'])->name('product-comments.store');
     Route::delete('/product-comments/{comment}', [ProductCommentController::class, 'destroy'])->name('product-comments.destroy');
-    Route::post('/products/{slug}/changelogs', [App\Http\Controllers\ProductChangelogController::class, 'store'])->name('product-changelogs.store');
+    Route::post('/software/{slug}/changelogs', [App\Http\Controllers\ProductChangelogController::class, 'store'])->name('product-changelogs.store');
     Route::delete('/product-changelogs/{changelog}', [App\Http\Controllers\ProductChangelogController::class, 'destroy'])->name('product-changelogs.destroy');
 });
 Route::middleware(['auth', 'throttle:vote'])->group(function () {
@@ -160,7 +166,7 @@ Route::middleware(['auth', 'throttle:vote'])->group(function () {
 });
 // Reviews: reading is public (on the product page); every write needs a verified account.
 Route::middleware(['auth', 'verified'])->group(function () {
-    Route::post('/products/{slug}/reviews', [ReviewController::class, 'store'])->middleware('throttle:review-create')->name('reviews.store');
+    Route::post('/software/{slug}/reviews', [ReviewController::class, 'store'])->middleware('throttle:review-create')->name('reviews.store');
     Route::middleware('throttle:review')->group(function () {
         Route::put('/reviews/{review}', [ReviewController::class, 'update'])->name('reviews.update');
         Route::delete('/reviews/{review}', [ReviewController::class, 'destroy'])->name('reviews.destroy');
@@ -234,7 +240,7 @@ Route::middleware(['auth', 'verified'])->prefix('owner/launches')->name('owner.l
 
 // Product ownership claiming & domain verification (Task 19) + Owner dashboard, editing, analytics (Task 20).
 Route::middleware(['auth', 'verified'])->group(function () {
-    Route::get('/products/{slug}/claim', [Owner\ClaimController::class, 'show'])->name('owner.claim.show');
+    Route::get('/software/{slug}/claim', [Owner\ClaimController::class, 'show'])->name('owner.claim.show');
     Route::get('/owner', [Owner\DashboardController::class, 'overview'])->name('owner.overview');
     Route::get('/owner/products', [Owner\DashboardController::class, 'products'])->name('owner.products');
     Route::get('/owner/analytics', [Owner\DashboardController::class, 'analytics'])->name('owner.analytics');
@@ -264,7 +270,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/owner/billing', [BillingController::class, 'index'])->name('owner.billing');
     Route::post('/owner/billing/checkout', [BillingController::class, 'checkout'])->middleware('throttle:dashboard-write')->name('owner.billing.checkout');
     Route::middleware('throttle:dashboard-write')->group(function () {
-        Route::post('/products/{slug}/claim', [Owner\ClaimController::class, 'store'])->name('owner.claim.store');
+        Route::post('/software/{slug}/claim', [Owner\ClaimController::class, 'store'])->name('owner.claim.store');
         Route::post('/owner/claims/{claim}/verify', [Owner\ClaimController::class, 'verify'])->name('owner.claim.verify');
         Route::put('/owner/products/{product}', [Owner\DashboardController::class, 'updateProduct'])->name('owner.products.update');
         Route::post('/owner/products/{product}/assets/{slot}', [Owner\DashboardController::class, 'uploadAsset'])
@@ -367,6 +373,12 @@ Route::middleware(['auth', 'verified', 'role:admin,super_admin'])->prefix('admin
     Route::post('/products/{product}/merge', [Admin\ProductController::class, 'merge'])->name('products.merge');
     Route::post('/products/{product}/alternatives', [AlternativesController::class, 'pin'])->name('products.alternatives.pin');
     Route::delete('/products/{product}/alternatives/{alternative}', [AlternativesController::class, 'unpin'])->name('products.alternatives.unpin');
+    Route::get('/products/{product}/data', [Admin\QualityController::class, 'edit'])->name('products.data');
+    Route::post('/products/{product}/data', [Admin\QualityController::class, 'propose'])->name('products.data.propose');
+    Route::get('/comparisons', [Admin\ComparisonController::class, 'index'])->name('comparisons.index');
+    Route::post('/comparisons', [Admin\ComparisonController::class, 'store'])->name('comparisons.store');
+    Route::put('/comparisons/{comparison}', [Admin\ComparisonController::class, 'update'])->name('comparisons.update');
+    Route::delete('/comparisons/{comparison}', [Admin\ComparisonController::class, 'destroy'])->name('comparisons.destroy');
 
     // Billing history stays visible to admins even while monetization is switched off.
     Route::get('/featured', [Admin\BillingController::class, 'featured'])->name('featured');
@@ -483,6 +495,11 @@ Route::middleware(['auth', 'verified', 'role:moderator,admin,super_admin'])->pre
     Route::post('/products/{product}/reject', [Admin\ProductController::class, 'reject'])->name('products.reject');
     Route::post('/products/{product}/suspend', [Admin\ProductController::class, 'suspend'])->name('products.suspend');
     Route::post('/products/{product}/unsuspend', [Admin\ProductController::class, 'unsuspend'])->name('products.unsuspend');
+    Route::get('/quality', [Admin\QualityController::class, 'index'])->name('quality.index');
+    Route::post('/quality/changes/{change}/approve', [Admin\QualityController::class, 'approve'])->name('quality.approve');
+    Route::post('/quality/changes/{change}/reject', [Admin\QualityController::class, 'reject'])->name('quality.reject');
+    Route::post('/products/{product}/links', [Admin\QualityController::class, 'checkLink'])->name('products.links.check');
+    Route::post('/products/{product}/duplicates/{other}/dismiss', [Admin\QualityController::class, 'dismissDuplicate'])->name('products.duplicates.dismiss');
     Route::post('/reviews/{review}/hide', [Admin\ReviewController::class, 'hide'])->name('reviews.hide');
     Route::post('/reviews/{review}/unhide', [Admin\ReviewController::class, 'unhide'])->name('reviews.unhide');
     Route::get('/reviews', [Admin\ReviewModerationController::class, 'index'])->name('reviews.index');

@@ -305,6 +305,6 @@ class SubmissionController extends Controller
             return null;
         }
 
-        return ['name' => $product->name, 'url' => '/products/'.$product->slug];
+        return ['name' => $product->name, 'url' => '/software/'.$product->slug];
     }
 }

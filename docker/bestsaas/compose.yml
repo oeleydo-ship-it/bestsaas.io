@@ -1,0 +1,120 @@
+# BestSaaS LOCAL stack. Always start it through ./docker/bestsaas/stack.sh (docs/bestsaas/LOCAL.md).
+#
+# Isolation rules (checked by docker/bestsaas/check-isolation.sh):
+#   - own project, container, volume and network names; nothing is shared with NewMicroSaaS
+#   - images must already exist locally: pull_policy is "never" and nothing is built
+#   - `private` is an internal network: the database and PHP have no route to the internet or to other stacks
+#   - the only published port is the web gateway, on 127.0.0.1
+#   - no password exists: the database trusts only its private network and publishes no port
+#   - the inherited .env, .env.testing, storage/, .git, public/hot and public/build are masked inside the PHP containers
+name: bestsaas-local
+
+x-php: &php
+  image: aidirectory-php:latest # reused as a plain PHP 8.3 runtime; it contains no application code
+  pull_policy: never
+  working_dir: /var/www/html
+  entrypoint: ["sh", "/var/www/html/docker/bestsaas/entrypoint.sh"]
+  volumes:
+    - ../..:/var/www/html
+    - ./app.env:/var/www/html/.env:ro
+    - ./app.env:/var/www/html/.env.testing:ro
+    - ./empty:/var/www/html/.git:ro
+    - vendor:/var/www/html/vendor
+    - node_modules:/var/www/html/node_modules
+    - storage:/var/www/html/storage
+    - build:/var/www/html/public/build
+    - /dev/null:/var/www/html/public/hot # hides the inherited pointer to another dev server
+  tmpfs:
+    - /var/www/html/bootstrap/cache:mode=1777
+  networks: [private]
+  depends_on:
+    bestsaas-db: { condition: service_healthy }
+
+services:
+  bestsaas-db:
+    image: postgres:16-alpine
+    pull_policy: never
+    container_name: bestsaas-db
+    environment:
+      POSTGRES_DB: bestsaas
+      POSTGRES_USER: bestsaas
+      POSTGRES_HOST_AUTH_METHOD: trust # no password to store; reachable only from the private network
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./initdb:/docker-entrypoint-initdb.d:ro
+    networks: [private]
+    healthcheck:
+      test: ["CMD-SHELL", "psql -h 127.0.0.1 -U bestsaas -d bestsaas_test -c 'select 1' >/dev/null"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  # One-off commands: stack.sh run php artisan ...
+  bestsaas-cli:
+    <<: *php
+    profiles: [cli]
+
+  # Tests: stack.sh test [args]. Runs a snapshot of the code from the container's own disk, which is much faster than
+  # reading it through the Windows mount, and lets you keep editing during a run.
+  bestsaas-test:
+    image: aidirectory-php:latest
+    pull_policy: never
+    profiles: [cli]
+    working_dir: /app
+    entrypoint: ["sh", "/src/docker/bestsaas/test-entrypoint.sh"]
+    volumes:
+      - ../..:/src:ro
+      - ./app.env:/src/.env:ro
+      - ./app.env:/src/.env.testing:ro
+      - ./empty:/src/.git:ro
+      - vendor:/app/vendor:ro
+      - node_modules:/app/node_modules
+    networks: [private]
+    depends_on:
+      bestsaas-db: { condition: service_healthy }
+
+  bestsaas-app:
+    <<: *php
+    container_name: bestsaas-app
+    profiles: [web]
+    environment:
+      PHP_CLI_SERVER_WORKERS: "4"
+      PHP_INI_SCAN_DIR: ":/usr/local/etc/php/bestsaas"
+    volumes:
+      - ../..:/var/www/html
+      - ./app.env:/var/www/html/.env:ro
+      - ./app.env:/var/www/html/.env.testing:ro
+      - ./empty:/var/www/html/.git:ro
+      - vendor:/var/www/html/vendor
+      - node_modules:/var/www/html/node_modules
+      - storage:/var/www/html/storage
+      - build:/var/www/html/public/build
+      - /dev/null:/var/www/html/public/hot
+      - ./php-web.ini:/usr/local/etc/php/bestsaas/web.ini:ro
+    command: ["php", "artisan", "serve", "--host=0.0.0.0", "--port=8000", "--no-reload"] # no-reload: workers inherit the in-memory APP_KEY
+
+  bestsaas-web:
+    image: nginx:1.27-alpine
+    pull_policy: never
+    container_name: bestsaas-web
+    profiles: [web]
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    ports:
+      - "127.0.0.1:8090:80"
+    networks: [private, edge]
+    depends_on: [bestsaas-app]
+
+networks:
+  private:
+    name: bestsaas-private
+    internal: true
+  edge:
+    name: bestsaas-edge
+
+volumes:
+  pgdata: { name: bestsaas_pgdata }
+  vendor: { name: bestsaas_vendor }
+  node_modules: { name: bestsaas_node_modules }
+  storage: { name: bestsaas_storage }
+  build: { name: bestsaas_build }

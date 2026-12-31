@@ -20,17 +20,18 @@ interface Props {
     products: { data: ProductSummary[]; links: PaginationLink[]; total: number };
     /** Every tool with its own alternatives page; empty after the first page. */
     tools: { name: string; slug: string }[];
+    seo: { title: string };
 }
 
-export default function AlternativesIndex({ products, tools }: Props) {
+export default function AlternativesIndex({ products, tools, seo }: Props) {
     return (
         <PublicLayout>
-            <Head title="AI &amp; SaaS Software Alternatives" />
-            <div className="mx-auto w-full max-w-[1440px] px-4 py-10 sm:px-6 lg:px-8 xl:px-10">
+            <Head title={seo.title} />
+            <div className="mx-auto w-full max-w-[1280px] px-4 py-10 sm:px-6 lg:px-8">
                 <header className="mb-8">
-                    <h1 className="text-3xl font-semibold tracking-tight">Find Alternatives</h1>
+                    <h1 className="text-3xl font-bold tracking-tight">Software alternatives</h1>
                     <p className="mt-1 text-sm text-muted-foreground">
-                        Pick any AI SaaS product to browse similar tools matched by category, tags, and features.
+                        Pick a product you know to see what you could use instead.
                     </p>
                 </header>
 
@@ -44,7 +45,7 @@ export default function AlternativesIndex({ products, tools }: Props) {
                     <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                         {products.data.map((p) => (
                             <li key={p.id}>
-                                <Card className="flex h-full flex-col justify-between p-4 transition-shadow hover:shadow-md">
+                                <Card className="flex h-full flex-col justify-between p-4 transition-colors hover:border-primary">
                                     <div className="flex items-start gap-3">
                                         {p.logo_url ? (
                                             <img loading="lazy" src={p.logo_url} alt="" className="h-10 w-10 shrink-0 rounded-md object-cover" />
@@ -58,7 +59,7 @@ export default function AlternativesIndex({ products, tools }: Props) {
                                         )}
                                         <div className="min-w-0 flex-1">
                                             <Link
-                                                href={`/products/${p.slug}/alternatives`}
+                                                href={`/alternatives/${p.slug}`}
                                                 className="font-semibold text-foreground hover:underline"
                                             >
                                                 {p.name} alternatives

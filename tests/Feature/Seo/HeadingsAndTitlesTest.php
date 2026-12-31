@@ -20,7 +20,7 @@ use Illuminate\Support\Facades\Cache;
 */
 
 beforeEach(function () {
-    config(['app.name' => 'NewMicroSaaS']);
+    config(['app.name' => 'BestSaaS']);
     Cache::flush();
 });
 
@@ -57,18 +57,18 @@ function publicPages(): array
     $launch = app(ScheduleLaunch::class)->handle($author, $attio->fresh(), ['launch_date' => LaunchSettings::today()->toDateString(), 'tagline' => 'Attio is live']);
 
     return [
-        '/' => 'Discover the tomorrow of software. Today.',
-        '/products' => 'Browse products',
-        '/products/attio' => 'Attio',
-        '/products/box' => 'Box',
-        '/products/box/alternatives' => 'Best Box Alternatives',
-        '/alternatives' => 'Find Alternatives',
-        '/alternatives/salesforce-marketing-cloud' => 'Best Salesforce Marketing Cloud Alternatives ('.now()->year.')',
-        '/categories' => 'Categories',
+        '/' => 'Find the Best Software for Your Business',
+        '/software' => 'Browse software',
+        '/software/attio' => 'Attio',
+        '/software/box' => 'Box',
+        '/alternatives/box' => 'Box alternatives',
+        '/alternatives' => 'Software alternatives',
+        '/alternatives/salesforce-marketing-cloud' => 'Salesforce Marketing Cloud alternatives',
+        '/categories' => 'Software categories',
         '/categories/hr-tools' => 'HR',
         '/collections' => 'Collections',
         '/collections/picks' => 'Picks',
-        '/compare' => 'Compare Products',
+        '/compare' => 'Compare software',
         '/compare/attio-vs-box' => 'Attio vs Box',
         '/blog' => 'Blog & Guides',
         '/blog/uptime' => 'Best Free & Open-Source Uptime Monitoring and Status Page Tools for Small Teams (2027)',
@@ -85,7 +85,9 @@ function publicPages(): array
         '/tools/site-scan' => 'Site Scan',
         '/tools/utm-builder' => 'UTM Campaign URL Builder',
         '/tools/contrast-checker' => 'Color Contrast Checker',
-        '/newsletter/sponsor' => 'Sponsor the NewMicroSaaS newsletter',
+        '/newsletter/sponsor' => 'Sponsor the BestSaaS newsletter',
+        '/finder' => 'Find software that fits',
+        '/about' => 'About BestSaaS',
         '/contact' => 'Contact Us',
         '/privacy' => 'Privacy Policy',
     ];
@@ -109,15 +111,27 @@ it('serves exactly one real heading and a unique title of 30 to 60 characters on
 it('gives crawlers the text and links people see, with user text escaped', function () {
     publicPages();
 
-    $product = $this->get('/products/attio')->getContent();
+    $product = $this->get('/software/attio')->getContent();
     expect($product)->toContain('Attio syncs your email.')->toContain('href="/categories/hr-tools"');
-    $this->get('/categories/hr-tools')->assertSee('href="/products/attio"', false);
+    $this->get('/categories/hr-tools')->assertSee('href="/software/attio"', false);
     $this->get('/forum/hello-abc')->assertSee('Hello &lt;b&gt;', false);
     $this->get('/privacy')->assertSee('<strong>little</strong>', false);
 
     // The article keeps one <h1>: headings inside the text move down a level, and scripts never get through.
     $body = str($this->get('/blog/uptime')->getContent())->after('data-server-fallback')->value();
     expect($body)->toContain('<h2>Intro</h2>')->toContain('Uptime matters.')->not->toContain('x()');
+});
+
+it('hides the crawler text from visitors with JavaScript, unless the page fails to start', function () {
+    $html = $this->get('/blog')->assertOk()->getContent();
+    $head = str($html)->before('</head>')->value();
+
+    // Marked before anything is drawn, and only by JavaScript: without it the text stays visible.
+    expect($head)->toContain("document.documentElement.classList.add('js')")
+        ->toContain('.js .crawler-text { animation: show-server-fallback 0s 5s both; }')
+        ->and($html)->toContain('<div data-server-fallback class="crawler-text ')->not->toMatch('/<html[^>]*class=/');
+
+    expect($this->get('/login')->getContent())->not->toContain('show-server-fallback');
 });
 
 it('leaves private pages to the browser', function () {

@@ -3,7 +3,9 @@ import { Button } from '@/Components/ui/Button';
 import { Card } from '@/Components/ui/Card';
 import AdminLayout from '@/Layouts/AdminLayout';
 import { formatDate } from '@/lib/format';
-import { Head, Link, router } from '@inertiajs/react';
+import { isHidden } from '@/lib/hiddenSections';
+import { PageProps } from '@/types';
+import { Head, Link, router, usePage } from '@inertiajs/react';
 import { Check, EyeOff, Inbox, Lock, MessageSquare, MessageSquareWarning, Pin, Rocket, Trash2, Unlock } from 'lucide-react';
 
 interface SubmissionItem {
@@ -67,6 +69,8 @@ export default function ModerationIndex({
     pending_launches = [],
     recent_forum_posts = [],
 }: Props) {
+    const { hidden_sections } = usePage<PageProps>().props;
+    const show = (path: string) => !isHidden(path, hidden_sections);
     return (
         <AdminLayout>
             <Head title="Moderation Queue" />
@@ -74,7 +78,7 @@ export default function ModerationIndex({
             <div className="mb-6">
                 <h1 className="text-2xl font-semibold tracking-tight">Moderation Queue</h1>
                 <p className="mt-1 text-sm text-muted-foreground">
-                    Review pending website submissions, flagged reviews, launch requests, and community forum posts.
+                    Review pending submissions and reported reviews.
                 </p>
             </div>
 
@@ -98,6 +102,7 @@ export default function ModerationIndex({
                         <p className="mt-2 text-2xl font-bold">{counts.open_reports}</p>
                     </Card>
                 </Link>
+                {show('/admin/launches') && (
                 <Link href="/admin/launches">
                     <Card className="p-4 transition-colors hover:border-primary/50">
                         <div className="flex items-center justify-between text-xs text-muted-foreground">
@@ -107,6 +112,8 @@ export default function ModerationIndex({
                         <p className="mt-2 text-2xl font-bold">{counts.pending_launches}</p>
                     </Card>
                 </Link>
+                )}
+                {show('/forum') && (
                 <Link href="/forum">
                     <Card className="p-4 transition-colors hover:border-primary/50">
                         <div className="flex items-center justify-between text-xs text-muted-foreground">
@@ -116,6 +123,7 @@ export default function ModerationIndex({
                         <p className="mt-2 text-2xl font-bold">{counts.forum_posts}</p>
                     </Card>
                 </Link>
+                )}
             </div>
 
             <div className="space-y-8">
@@ -206,6 +214,7 @@ export default function ModerationIndex({
                 </section>
 
                 {/* Pending Launches */}
+                {show('/admin/launches') && (
                 <section>
                     <div className="mb-3 flex items-center justify-between">
                         <h2 className="text-base font-semibold">Pending Launches</h2>
@@ -247,8 +256,10 @@ export default function ModerationIndex({
                         )}
                     </Card>
                 </section>
+                )}
 
                 {/* Recent Forum Posts */}
+                {show('/forum') && (
                 <section>
                     <div className="mb-3 flex items-center justify-between">
                         <h2 className="text-base font-semibold">Recent Community Forum Posts</h2>
@@ -314,6 +325,7 @@ export default function ModerationIndex({
                         )}
                     </Card>
                 </section>
+                )}
             </div>
         </AdminLayout>
     );

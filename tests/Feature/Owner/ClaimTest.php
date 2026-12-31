@@ -73,7 +73,7 @@ it('rejects free email providers (gmail.com) and unrelated domains for domain_em
     $product = Product::factory()->published()->create(['website_url' => 'https://acme.example', 'owner_id' => null]);
 
     $this->actingAs($user)
-        ->postJson("/products/{$product->slug}/claim", [
+        ->postJson("/software/{$product->slug}/claim", [
             'method' => 'domain_email',
             'verification_email' => 'founder@gmail.com',
         ])
@@ -81,7 +81,7 @@ it('rejects free email providers (gmail.com) and unrelated domains for domain_em
         ->assertJsonValidationErrors('verification_email');
 
     $this->actingAs($user)
-        ->postJson("/products/{$product->slug}/claim", [
+        ->postJson("/software/{$product->slug}/claim", [
             'method' => 'domain_email',
             'verification_email' => 'founder@unrelated.example',
         ])
@@ -199,13 +199,13 @@ it('renders the claim verification page and dispatches VerifyClaim on the queue'
     $user = User::factory()->create();
     $product = Product::factory()->published()->create(['website_url' => 'https://demo.example', 'owner_id' => null]);
 
-    $this->actingAs($user)->get("/products/{$product->slug}/claim")
+    $this->actingAs($user)->get("/software/{$product->slug}/claim")
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->component('Owner/Verify')
             ->where('product.domain', 'demo.example'));
 
-    $this->actingAs($user)->post("/products/{$product->slug}/claim", ['method' => 'dns_txt'])->assertRedirect();
+    $this->actingAs($user)->post("/software/{$product->slug}/claim", ['method' => 'dns_txt'])->assertRedirect();
     $claim = ProductClaim::sole();
 
     $this->actingAs($user)->post("/owner/claims/{$claim->id}/verify")->assertRedirect();

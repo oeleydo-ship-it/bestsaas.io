@@ -33,7 +33,7 @@ class SetupController extends Controller
         }
 
         return Inertia::render('Setup/Index', [
-            'default_app_name' => (string) config('app.name', 'AI SaaS Directory'),
+            'default_app_name' => (string) config('app.name', 'BestSaaS'),
         ]);
     }
 

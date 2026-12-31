@@ -107,7 +107,7 @@ function ReviewForm({ slug, existing, minBody, onClose }: { slug: string; existi
     const rating = form.watch('rating');
 
     const submit = form.handleSubmit((values) => {
-        const url = existing ? `/reviews/${existing.id}` : `/products/${encodeURIComponent(slug)}/reviews`;
+        const url = existing ? `/reviews/${existing.id}` : `/software/${encodeURIComponent(slug)}/reviews`;
         run(existing ? 'put' : 'post', url, values, {
             success: existing ? 'Review updated' : 'Review published',
             onDone: () => {

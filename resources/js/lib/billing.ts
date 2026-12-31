@@ -1,7 +1,7 @@
 /** Where each sponsored slot appears (keys match BillingPlan::SLOTS). */
 export const SLOT_LABELS: Record<string, string> = {
     home: 'Homepage, in the Sponsored row under the hero',
-    directory: 'Top of the product directory (/products)',
+    directory: 'Top of the product directory (/software)',
 };
 
 export const SLOT_SHORT: Record<string, string> = {

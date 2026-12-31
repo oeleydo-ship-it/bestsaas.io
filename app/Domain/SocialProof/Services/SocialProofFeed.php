@@ -88,7 +88,7 @@ class SocialProofFeed
                 'name' => (string) $product->name,
                 'tagline' => (string) ($product->tagline ?? ''),
                 'logo' => $logo !== null ? url($logo) : null,
-                'url' => url("/products/{$product->slug}").'?ref=social-proof',
+                'url' => url("/software/{$product->slug}").'?ref=social-proof',
             ],
             'settings' => $settings,
             'events' => $events->map(fn (SocialProofEvent $e) => self::item($e))->values()->all(),

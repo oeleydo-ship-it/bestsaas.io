@@ -8,7 +8,7 @@ import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import ReactDOMServer from 'react-dom/server';
 import { route } from '../../vendor/tightenco/ziggy';
 
-const defaultAppName = import.meta.env.VITE_APP_NAME || 'NewMicroSaaS';
+const defaultAppName = import.meta.env.VITE_APP_NAME || 'BestSaaS';
 
 createServer((page) => {
     // The name the server resolved (saved setting, else APP_NAME), as in the Blade head and window.__SITE_NAME__.

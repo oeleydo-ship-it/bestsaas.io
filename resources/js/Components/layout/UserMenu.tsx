@@ -44,7 +44,7 @@ export function UserMenu({ user }: { user: User }) {
                     <Link href="/dashboard/submissions">My submissions</Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
-                    <Link href="/dashboard/bookmarks">Bookmarks</Link>
+                    <Link href="/shortlist">Shortlist</Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
                     <Link href="/dashboard/notifications">{unread > 0 ? `Notifications (${unread} unread)` : 'Notifications'}</Link>

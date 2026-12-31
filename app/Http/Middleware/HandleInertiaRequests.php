@@ -41,6 +41,10 @@ class HandleInertiaRequests extends Middleware
                 'unread_notifications' => fn () => $request->user()?->unreadNotifications()->count() ?? 0,
                 'username' => fn () => $request->user()?->profile?->username,
             ],
+            'hidden_sections' => \App\Support\LegacySections::hidden(),
+            'shortlist_count' => fn () => $request->user()
+                ? \Illuminate\Support\Facades\DB::table('bookmarks')->where('user_id', $request->user()->id)->count()
+                : ($request->hasSession() ? count(\App\Domain\Discovery\Services\Shortlist::guestIds($request->session())) : 0),
             // Reverb connection for Echo (null when broadcasting is not on Reverb). Only signed-in pages subscribe.
             'realtime' => fn () => $request->user() ? \App\Support\Realtime::clientConfig() : null,
             'flash' => [

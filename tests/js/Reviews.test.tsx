@@ -84,7 +84,7 @@ describe('Reviews', () => {
         await userEvent.type(screen.getByLabelText('Your review'), 'This works really well for us.');
         await userEvent.click(screen.getByRole('button', { name: 'Post review' }));
         await waitFor(() => expect(post).toHaveBeenCalled());
-        expect(post.mock.calls[0][0]).toBe('/products/acme/reviews');
+        expect(post.mock.calls[0][0]).toBe('/software/acme/reviews');
         expect(post.mock.calls[0][1]).toMatchObject({ rating: 5, body: 'This works really well for us.' });
     });
 

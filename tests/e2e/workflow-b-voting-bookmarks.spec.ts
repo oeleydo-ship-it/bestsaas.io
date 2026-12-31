@@ -34,7 +34,7 @@ test('a member upvotes and bookmarks a product, and bookmarks stay private', asy
     await login(member, MEMBER);
 
     // ---- upvote and verify persistence -------------------------------------------------------------------------------
-    await member.goto(`/products/${SLUG}`);
+    await member.goto(`/software/${SLUG}`);
     const upvote = member.getByRole('button', { name: /Upvote \(0 votes\)/ });
     await expect(upvote).toBeVisible();
     await upvote.click();
@@ -51,9 +51,9 @@ test('a member upvotes and bookmarks a product, and bookmarks stay private', asy
     await expect(member.getByRole('button', { name: /Upvote \(0 votes\)/ })).toHaveAttribute('aria-pressed', 'false');
 
     // ---- bookmark and verify in /dashboard/bookmarks -----------------------------------------------------------------
-    const bookmark = member.getByRole('button', { name: 'Bookmark', exact: true });
+    const bookmark = member.getByRole('button', { name: 'Save E2E Community Product to shortlist' });
     await bookmark.click();
-    await expect(member.getByRole('button', { name: 'Remove bookmark', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await expect(member.getByRole('button', { name: 'Save E2E Community Product to shortlist' })).toHaveAttribute('aria-pressed', 'true');
 
     await member.goto('/dashboard/bookmarks');
     await expect(member.getByText('E2E Community Product').first()).toBeVisible();
@@ -62,16 +62,16 @@ test('a member upvotes and bookmarks a product, and bookmarks stay private', asy
     const otherCtx = await browser.newContext();
     const other = await otherCtx.newPage();
     await login(other, OWNER);
-    await other.goto(`/products/${SLUG}`);
-    await expect(other.getByRole('button', { name: 'Bookmark', exact: true })).toHaveAttribute('aria-pressed', 'false');
+    await other.goto(`/software/${SLUG}`);
+    await expect(other.getByRole('button', { name: 'Save E2E Community Product to shortlist' })).toHaveAttribute('aria-pressed', 'false');
     await other.goto('/dashboard/bookmarks');
     await expect(other.getByText('E2E Community Product')).toHaveCount(0);
     await otherCtx.close();
 
     // ---- remove bookmark and confirm it leaves the dashboard ---------------------------------------------------------
-    await member.goto(`/products/${SLUG}`);
-    await member.getByRole('button', { name: 'Remove bookmark', exact: true }).click();
-    await expect(member.getByRole('button', { name: 'Bookmark', exact: true })).toHaveAttribute('aria-pressed', 'false');
+    await member.goto(`/software/${SLUG}`);
+    await member.getByRole('button', { name: 'Save E2E Community Product to shortlist' }).click();
+    await expect(member.getByRole('button', { name: 'Save E2E Community Product to shortlist' })).toHaveAttribute('aria-pressed', 'false');
 
     await member.goto('/dashboard/bookmarks');
     await expect(member.getByText('E2E Community Product')).toHaveCount(0);

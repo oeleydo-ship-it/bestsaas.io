@@ -61,6 +61,6 @@ it('allows owners and admins to upload multiple screenshots to a product gallery
 
     // Product detail page loads cleanly with the remaining screenshots
     $this->actingAs($owner)
-        ->get('/products/gallery-saas')
+        ->get('/software/gallery-saas')
         ->assertOk();
 });

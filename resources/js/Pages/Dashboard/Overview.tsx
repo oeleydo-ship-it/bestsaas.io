@@ -4,7 +4,7 @@ import { Card } from '@/Components/ui/Card';
 import DashboardLayout from '@/Layouts/DashboardLayout';
 import { formatDate } from '@/lib/format';
 import { Head, Link, usePage } from '@inertiajs/react';
-import { Bell, Bookmark, Inbox, Star, ThumbsUp } from 'lucide-react';
+import { Bell, Bookmark, Inbox, Star } from 'lucide-react';
 import { ReactNode } from 'react';
 import type { NotificationItem } from './Notifications';
 
@@ -43,7 +43,7 @@ export default function Overview({ stats, recent_notifications, profile_url }: P
                         <Link href={profile_url}>View public profile</Link>
                     </Button>
                     <Button asChild>
-                        <Link href="/submit">Submit a product</Link>
+                        <Link href="/submit">Submit Software</Link>
                     </Button>
                 </div>
             </div>
@@ -51,8 +51,7 @@ export default function Overview({ stats, recent_notifications, profile_url }: P
             <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                 <Stat href="/dashboard/submissions" icon={<Inbox className="h-5 w-5" />} label="Submissions" value={stats.submissions} />
                 <Stat href="/dashboard/reviews" icon={<Star className="h-5 w-5" />} label="Reviews written" value={stats.reviews} />
-                <Stat href="/dashboard/bookmarks" icon={<Bookmark className="h-5 w-5" />} label="Bookmarks" value={stats.bookmarks} />
-                <Stat icon={<ThumbsUp className="h-5 w-5" />} label="Products upvoted" value={stats.votes} />
+                <Stat href="/shortlist" icon={<Bookmark className="h-5 w-5" />} label="Shortlist" value={stats.bookmarks} />
                 <Stat href="/dashboard/notifications" icon={<Bell className="h-5 w-5" />} label="Unread notifications" value={stats.unread_notifications} />
                 {stats.owned_products > 0 && <Stat href="/dashboard/reviews" icon={<Star className="h-5 w-5" />} label="Products you own" value={stats.owned_products} />}
             </div>

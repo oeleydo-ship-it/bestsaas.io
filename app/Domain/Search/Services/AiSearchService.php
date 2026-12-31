@@ -34,7 +34,7 @@ final class AiSearchService
             return filter_var($override, FILTER_VALIDATE_BOOLEAN);
         }
 
-        return (bool) config('ai.search_enabled', true);
+        return (bool) config('ai.search_enabled', false);
     }
 
     /**

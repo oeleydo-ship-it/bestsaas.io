@@ -1,5 +1,5 @@
 import { Button } from '@/Components/ui/Button';
-import { router } from '@inertiajs/react';
+import { Link, router } from '@inertiajs/react';
 import { FormEvent, useState } from 'react';
 
 export interface DirectoryFilters {
@@ -10,6 +10,8 @@ export interface DirectoryFilters {
     min_rating?: number;
     type?: string;
     badge?: string;
+    free?: number;
+    needs?: string[];
 }
 
 export interface DirectoryOptions {
@@ -17,6 +19,8 @@ export interface DirectoryOptions {
     types: string[];
     sorts: string[];
     badges?: { key: string; label: string }[];
+    /** Features with a sourced answer; only the software directory filters by them. */
+    need_groups?: { group: string; needs: { key: string; label: string }[] }[];
 }
 
 const labels: Record<string, string> = {
@@ -38,6 +42,7 @@ const labels: Record<string, string> = {
     rated: 'Highest rated',
     trending: 'Trending',
     updated: 'Recently updated',
+    name: 'Name, A to Z',
 };
 export const label = (v: string) => labels[v] ?? v;
 
@@ -70,14 +75,17 @@ export function FilterSidebar({
         type: filters.type ?? '',
         badge: filters.badge ?? '',
         min_rating: filters.min_rating ? String(filters.min_rating) : '',
+        free: filters.free ? '1' : '',
         sort,
     });
+    const [needs, setNeeds] = useState<string[]>(filters.needs ?? []);
 
     const submit = (next = values) => {
-        const data: Record<string, string> = {};
+        const data: Record<string, string | string[]> = {};
         Object.entries(next).forEach(([k, v]) => {
             if (v !== '' && !(k === 'sort' && v === defaultSort)) data[k] = v;
         });
+        if (needs.length > 0) data.needs = needs;
         if (filters.tag) data.tag = filters.tag;
         router.get(action, data, {
             preserveScroll: true,
@@ -144,19 +152,17 @@ export function FilterSidebar({
                     ))}
                 </select>
             </div>
-            <div>
-                <label htmlFor="f-type" className="mb-1 block text-sm font-medium">
-                    Product type
+            {options.need_groups && (
+                <label className="flex min-h-11 items-center gap-3 text-sm font-medium">
+                    <input
+                        type="checkbox"
+                        checked={values.free === '1'}
+                        onChange={(e) => setValues({ ...values, free: e.target.checked ? '1' : '' })}
+                        className="h-5 w-5 rounded border-border text-primary"
+                    />
+                    Has a free plan
                 </label>
-                <select id="f-type" value={values.type} onChange={set('type')} className={field}>
-                    <option value="">Any type</option>
-                    {options.types.map((t) => (
-                        <option key={t} value={t}>
-                            {label(t)}
-                        </option>
-                    ))}
-                </select>
-            </div>
+            )}
             <div>
                 <label htmlFor="f-rating" className="mb-1 block text-sm font-medium">
                     Minimum rating
@@ -185,7 +191,28 @@ export function FilterSidebar({
                     </select>
                 </div>
             )}
-            {filters.tag && <p className="text-sm text-muted-foreground">Tag: #{filters.tag}</p>}
+            {options.need_groups?.map((g) => (
+                <fieldset key={g.group}>
+                    <legend className="text-sm font-medium">{g.group}</legend>
+                    {g.needs.map((n) => (
+                        <label key={n.key} className="flex min-h-11 items-center gap-3 text-sm lg:min-h-9">
+                            <input
+                                type="checkbox"
+                                checked={needs.includes(n.key)}
+                                onChange={(e) => setNeeds(e.target.checked ? [...needs, n.key] : needs.filter((k) => k !== n.key))}
+                                className="h-5 w-5 rounded border-border text-primary"
+                            />
+                            {n.label}
+                        </label>
+                    ))}
+                </fieldset>
+            ))}
+            {options.need_groups && (
+                <p className="text-sm text-muted-foreground">
+                    Only software with a confirmed answer is shown. The <Link href="/finder" className="text-primary underline">finder</Link> also lists what is not known.
+                </p>
+            )}
+            {filters.tag && <p className="text-sm text-muted-foreground">Tag: {filters.tag}</p>}
             <div className="flex gap-2">
                 <Button type="submit" size="sm">
                     Apply

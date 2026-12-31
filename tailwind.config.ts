@@ -35,7 +35,8 @@ export default {
                     soft: token('primary-soft'),
                 },
                 destructive: { DEFAULT: token('destructive'), foreground: token('destructive-foreground') },
-                success: token('success'),
+                accent: token('accent'),
+                success: { DEFAULT: token('success'), text: token('success-text') },
                 warning: token('warning'),
             },
             borderRadius: {

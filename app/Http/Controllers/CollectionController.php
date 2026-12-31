@@ -96,7 +96,7 @@ class CollectionController extends Controller
             ],
             'products' => $cards,
             'seo' => array_filter([
-                'title' => PageTitle::extend(PageTitle::fit($collection->name), $collection->description ?: 'Curated AI & SaaS products'),
+                'title' => PageTitle::extend(PageTitle::fit($collection->name), $collection->description ?: 'Curated software'),
                 'description' => $collection->description,
                 'canonical' => url("/collections/{$collection->slug}"),
                 'noindex' => ! $collection->is_public,

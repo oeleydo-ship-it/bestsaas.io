@@ -71,7 +71,7 @@ class WidgetScriptController extends Controller
             ? UptimeMonitor::query()->where('product_id', $product->id)->where('enabled', true)->first(['status'])
             : null;
 
-        $productUrl = url("/products/{$product->slug}").'?ref=widget';
+        $productUrl = url("/software/{$product->slug}").'?ref=widget';
         // Absolute: the widget runs on the maker's domain, where a root-relative path would point at their own site.
         $logo = \App\Domain\Catalog\Presenters\ProductCardPresenter::logoUrl($product->logo_path);
 
@@ -85,7 +85,7 @@ class WidgetScriptController extends Controller
             'reviews' => $reviews,
             'status' => $monitor?->status === UptimeMonitor::UP ? 'up' : ($monitor?->status === UptimeMonitor::DOWN ? 'down' : null),
             'url' => $productUrl,
-            'reviewUrl' => url("/products/{$product->slug}").'?ref=widget#reviews',
+            'reviewUrl' => url("/software/{$product->slug}").'?ref=widget#reviews',
             'site' => (string) config('app.name', 'Directory'),
             'types' => array_values($plan['widget_types']),
             'branded' => ! $plan['widget_unbranded'],

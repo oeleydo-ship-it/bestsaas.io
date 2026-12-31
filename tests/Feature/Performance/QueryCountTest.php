@@ -5,6 +5,7 @@ use App\Domain\Catalog\Models\Product;
 use Illuminate\Support\Facades\DB;
 
 it('keeps SQL query counts bounded (no N+1) on home, directory and product pages', function () {
+    config(['legacy.enabled' => false]); // as BestSaaS ships
     $cat = Category::factory()->create();
     $products = Product::factory()->count(15)->published()->create();
     foreach ($products as $p) {
@@ -12,7 +13,7 @@ it('keeps SQL query counts bounded (no N+1) on home, directory and product pages
     }
 
     $this->get('/')->assertOk(); // fills the home feed cache, which every later visitor uses
-    foreach (['/' => 15, '/products' => 25, '/products/'.$products->first()->slug => 25] as $uri => $limit) {
+    foreach (['/' => 15, '/software' => 25, '/software/'.$products->first()->slug => 25] as $uri => $limit) {
         DB::flushQueryLog();
         DB::enableQueryLog();
         $this->get($uri)->assertOk();

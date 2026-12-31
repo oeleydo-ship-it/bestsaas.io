@@ -25,7 +25,7 @@ it('shows the default footer until an admin saves one', function () {
     $this->actingAs($admin)->get('/admin/footer')->assertOk()->assertInertia(fn (Assert $p) => $p
         ->component('Admin/Footer')
         ->where('customised', false)
-        ->where('footer.columns.4.title', 'Legal'));
+        ->where('footer.columns.3.title', 'Legal'));
 });
 
 it('lets an admin save, then reset, a custom footer that is shared with public pages', function () {

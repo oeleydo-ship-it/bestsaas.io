@@ -16,7 +16,7 @@ function xsrfToken(): string {
 }
 
 async function sendVote(slug: string, voted: boolean): Promise<VoteState> {
-    const response = await fetch(`/products/${encodeURIComponent(slug)}/vote`, {
+    const response = await fetch(`/software/${encodeURIComponent(slug)}/vote`, {
         method: voted ? 'POST' : 'DELETE',
         credentials: 'same-origin',
         headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest', 'X-XSRF-TOKEN': xsrfToken() },
