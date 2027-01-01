@@ -58,7 +58,10 @@ class BlogWebhookController extends Controller
 
         return response()->json([
             'success' => true, 'id' => $post->id, 'status' => $post->status, 'url' => url('/blog/'.$post->slug),
-            'message' => $created ? 'Article added.' : 'Article updated.',
+            'edit_url' => route('admin.blog.edit', $post),
+            'message' => $connection->always_draft && $article->publication()['status'] !== 'draft'
+                ? 'Saved as a draft, because "Always save as draft" is on under Admin > Blog > Webhook.'
+                : ($created ? 'Article added.' : 'Article updated.'),
         ], $created ? 201 : 200);
     }
 

@@ -144,6 +144,21 @@ describe('SoWriter', function () {
         expect(BlogPost::query()->sole()->excerpt)->toBe('How directories help buyers.');
     });
 
+    it('keeps a draft as a draft and goes live at once when SoWriter publishes it', function () {
+        $draft = ($this->send)(($this->article)())->assertCreated()->assertJson(['status' => 'draft']);
+        expect($draft->json('edit_url'))->toEndWith('/admin/blog/'.$draft->json('id').'/edit');
+        $this->get('/blog/what-a-directory-does')->assertNotFound();
+
+        ($this->send)(($this->article)(['id' => (string) $draft->json('id'), 'status' => 'publish']))->assertOk()->assertJson(['id' => $draft->json('id'), 'status' => 'published']);
+        $this->get('/blog/what-a-directory-does')->assertOk();
+    });
+
+    it('says why an article that should go live stayed a draft', function () {
+        BlogWebhookConnection::current()->update(['always_draft' => true]);
+        $r = ($this->send)(($this->article)(['status' => 'publish']))->assertCreated()->assertJson(['status' => 'draft']);
+        expect($r->json('message'))->toContain('Always save as draft');
+    });
+
     it('updates the article when our own id comes back, also after a new title or a deletion', function () {
         $id = ($this->send)(($this->article)())->assertCreated()->json('id');
         ($this->send)(($this->article)(['id' => (string) $id, 'title' => 'A new title']))->assertOk()->assertJson(['id' => $id]);

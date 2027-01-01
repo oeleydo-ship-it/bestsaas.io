@@ -41,6 +41,6 @@ The article may sit inside `data`, `article`, `post`, `payload` or `record`. An 
 
 ## Answers
 
-201 added, 200 updated or connected, 400 not JSON, 401 wrong token or switched off, 409 live article left alone, 422 with the reason, 429 too many requests. The body is `{success, message}`, plus `id`, `status` and `url` for a saved article.
+201 added, 200 updated or connected, 400 not JSON, 401 wrong token or switched off, 409 live article left alone, 422 with the reason, 429 too many requests. The body is `{success, message}`, plus `id`, `status`, `url` and `edit_url` for a saved article. SoWriter shows the article as draft or published according to this `status`. With "Always save as draft" on, an article sent as published is answered with `status: draft` and a message that says why.
 
 Only a hash of the token is stored. The request log keeps titles, reasons and field names of the last 200 requests, not the articles.

@@ -113,7 +113,7 @@ export default function Webhook({ connection, path, new_token, deliveries }: Pro
                     <form onSubmit={save} className="space-y-4">
                         <h2 className="font-semibold">What happens with new articles</h2>
                         {box('enabled', 'Accept articles', 'Switch off to refuse everything that is sent.')}
-                        {box('always_draft', 'Always save as draft', 'Off: the sending tool decides between draft, scheduled and published.')}
+                        {box('always_draft', 'Always save as draft', 'Off: the sending tool decides, so "Publish" in SoWriter goes live at once. On: everything waits here as a draft.')}
                         <Button type="submit" disabled={form.processing}>
                             Save
                         </Button>

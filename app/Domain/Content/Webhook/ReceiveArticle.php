@@ -16,7 +16,7 @@ final class ReceiveArticle
         $publication = $alwaysDraft ? ['status' => 'draft', 'published_at' => null] : $article->publication();
         $externalId = $this->knownId($article);
 
-        $post = DB::transaction(function () use ($article, $data, $publication, $externalId) {
+        $post = DB::transaction(function () use ($article, $alwaysDraft, $data, $publication, $externalId) {
             // The same article sent twice at once must not become two posts.
             DB::select('select pg_advisory_xact_lock(hashtextextended(?, 0))', ['blog-webhook:'.$externalId]);
             // A post deleted here lets go of the id: sending the article again adds it anew.
@@ -29,7 +29,9 @@ final class ReceiveArticle
                 $data += ['slug' => $article->slug()] + $publication;
             } elseif ($post->status === 'published') {
                 if ($publication['status'] !== 'published') {
-                    throw new WebhookRefused('This article is already live and was sent as a draft, so it was left unchanged. Send it as published, or edit it in the blog admin.', 409);
+                    throw new WebhookRefused($alwaysDraft
+                        ? 'This article is already live and was left unchanged, because "Always save as draft" is on under Admin > Blog > Webhook. Switch it off to let updates through.'
+                        : 'This article is already live and was sent as a draft, so it was left unchanged. Send it as published, or edit it in the blog admin.', 409);
                 }
             } elseif ($publication['status'] !== 'draft') {
                 $data += $publication; // a draft sent again keeps the state an editor gave it here
