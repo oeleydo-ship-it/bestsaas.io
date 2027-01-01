@@ -106,8 +106,15 @@ TXT;
         }
     }
 
+    /**
+     * The saved file holds the address it was built under, which can be another domain that also reaches this app.
+     * Search engines ignore entries for a different domain than the sitemap's own, so the domain is set on the way out.
+     */
     private function xmlResponse(string $xml): Response
     {
+        $site = request()->getSchemeAndHttpHost();
+        $xml = (string) preg_replace_callback('#<loc>https?://[^/<]+#', fn () => '<loc>'.$site, $xml);
+
         return response($xml, 200, [
             'Content-Type' => 'application/xml; charset=utf-8',
             'Content-Length' => (string) strlen($xml),

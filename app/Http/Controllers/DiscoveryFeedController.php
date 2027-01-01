@@ -27,7 +27,7 @@ class DiscoveryFeedController extends Controller
 
     public function llmsFullTxt(): Response
     {
-        $markdown = Cache::remember('discovery:llms_full_txt:v1', 900, function () {
+        $markdown = Cache::remember('discovery:llms_full_txt:v2:'.request()->getSchemeAndHttpHost(), 900, function () {
             $appName = (string) config('app.name', 'BestSaaS');
             $siteUrl = rtrim(url('/'), '/');
             $grouped = $this->groupedProducts();
@@ -72,7 +72,7 @@ class DiscoveryFeedController extends Controller
 
     public function jsonFeed(): JsonResponse
     {
-        $payload = Cache::remember('discovery:json_feed:v1', 900, function () {
+        $payload = Cache::remember('discovery:json_feed:v2:'.request()->getSchemeAndHttpHost(), 900, function () {
             $grouped = $this->groupedProducts();
 
             return [

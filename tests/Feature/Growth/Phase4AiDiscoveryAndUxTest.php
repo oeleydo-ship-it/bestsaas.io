@@ -5,8 +5,7 @@ use App\Domain\Catalog\Models\Product;
 use Illuminate\Support\Facades\Cache;
 
 it('serves /llms.txt and /llms-full.txt Markdown, /api/v1/feed.json, /random redirect, /compare?ids=, and /deals', function () {
-    Cache::forget('discovery:llms_full_txt:v1');
-    Cache::forget('discovery:json_feed:v1');
+    Cache::flush();
 
     $p1 = Product::factory()->create([
         'name' => 'DealSpark',

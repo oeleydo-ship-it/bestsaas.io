@@ -57,3 +57,23 @@ it('generates chunked sitemaps containing only published products, categories, a
     $this->get('/sitemaps/products-99.xml')->assertNotFound();
     $this->get('/sitemaps/../../etc/passwd.xml')->assertNotFound();
 });
+
+it('lists only addresses of the domain it is read from, even when it was built through another one', function () {
+    Storage::fake('local');
+    $product = Product::factory()->published()->create();
+    foreach (['https://other.example', 'https://bestsaas.example'] as $site) { // the first visit builds and saves the files
+        $locs = function (string $path) use ($site) {
+            preg_match_all('#<loc>([^<]+)</loc>#', (string) $this->get($site.$path)->assertOk()->getContent(), $m);
+
+            return $m[1];
+        };
+        $chunks = $locs('/sitemap.xml');
+        expect($chunks)->toContain($site.'/sitemaps/products-1.xml')->and($locs('/sitemap-all.xml'))->toContain("{$site}/software/{$product->slug}")
+            ->and($locs('/sitemaps/products-1.xml'))->toBe(["{$site}/software/{$product->slug}"]);
+        foreach ([...$chunks, ...$locs('/sitemap-all.xml')] as $loc) {
+            expect($loc)->toStartWith($site.'/');
+        }
+        $this->get($site.'/llms-full.txt')->assertOk()->assertSee("{$site}/software/{$product->slug}", false);
+        $this->get($site.'/api/v1/feed.json')->assertOk()->assertJsonPath('url', $site);
+    }
+});
